@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>咔咔商单</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f7fff0;color:#3c3c3c;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Helvetica Neue",sans-serif;font-size:14px}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:#f7fff0;position:relative;padding-bottom:84px}
+.bar{position:sticky;top:0;z-index:40;background:#58cc02;color:#fff;font-weight:700;font-size:16px;height:46px;display:flex;align-items:center;justify-content:center;padding:0 14px}
+.bar.dark{background:#0b3d2e}
+.bk{position:absolute;left:10px;font-size:30px;line-height:1;cursor:pointer;padding:0 8px}
+.sync{position:absolute;right:12px;font-size:11px;font-weight:500;opacity:.8}
+.wrap{padding:12px}
+.card{background:#fff;border:2px solid #e5e5e5;border-radius:16px;padding:12px;margin-bottom:10px}
+.h{font-size:12px;color:#777;font-weight:700;margin-bottom:6px}
+.title{font-size:17px;font-weight:800}
+.muted{color:#999;font-size:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.flex{display:flex;align-items:center}
+.wrapf{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.center{text-align:center}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lh{line-height:1.7}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#3c3c3c;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:12px;font-weight:700;font-size:14px;padding:9px 12px;cursor:pointer;font-family:inherit}
+.btn:active{transform:translateY(2px);border-bottom-width:2px}
+.btn.pri{background:#58cc02;color:#fff;border-color:#46a302}
+.btn.blue{background:#1cb0f6;color:#fff;border-color:#1899d6}
+.btn.red{background:#ff4b4b;color:#fff;border-color:#ea2b2b}
+.btn.sm{font-size:12px;padding:4px 10px;border-radius:10px;border-bottom-width:3px}
+.btn.ghost{background:transparent;border:none;color:#1cb0f6}
+.btn.full{width:100%}
+.mt{margin-top:28px}
+.chip{display:inline-block;padding:5px 11px;border-radius:12px;border:2px solid #e5e5e5;border-bottom-width:3px;margin:0 6px 7px 0;font-size:12px;font-weight:700;color:#4b4b4b;background:#fff;cursor:pointer}
+.chip.on{background:#ddf4ff;border-color:#84d8ff;color:#1899d6}
+.chip.more{color:#1cb0f6;border-style:dashed}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.t-green{background:#d7ffb8;color:#46a302}.t-yellow{background:#fff4d1;color:#cd7900}.t-red{background:#ffdfe0;color:#ea2b2b}.t-gray{background:#f0f0f0;color:#999}.t-blue{background:#ddf4ff;color:#1899d6}.t-purple{background:#f3e3ff;color:#a05ad8}.t-redf{background:#ff4b4b;color:#fff;margin-left:6px}
+.input{width:100%;background:#fff;border:2px solid #e5e5e5;border-radius:10px;padding:9px 10px;font-size:15px;font-family:inherit;color:#3c3c3c}
+.input.small{width:80px;padding:5px 8px;margin-bottom:7px}
+.textarea{width:100%;height:130px;background:#fff;border:2px solid #e5e5e5;border-radius:10px;padding:9px 10px;font-size:14px;font-family:inherit;color:#3c3c3c;resize:vertical}
+.label{font-size:12px;color:#777;font-weight:700;margin:12px 0 5px}
+.err{color:#ea2b2b;font-size:12px;min-height:17px;margin-top:3px}
+.bubble{background:#fff;border:2px solid #e5e5e5;border-radius:14px;padding:8px 10px;font-weight:700;font-size:13px;line-height:1.5}
+.empty{text-align:center;color:#afafaf;padding:20px 0;font-size:13px}
+@keyframes bob{50%{transform:translateY(-5px)}}.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}.pop{animation:pop .3s ease-out}
+@keyframes march{to{stroke-dashoffset:-28}}.march{animation:march 1.2s linear infinite}
+/* nav */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:68px;padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:2px solid #e5e5e5;display:flex;align-items:center;justify-content:space-around;z-index:45}
+.nv{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.nv svg{transition:transform .2s}.nv.on svg{transform:translateY(-3px) scale(1.12)}
+.nv i{width:6px;height:6px;border-radius:3px;margin-top:1px}.nv.on i{background:#58cc02}
+.plus{width:50px;height:50px;border-radius:17px;background:#ffc800;border-bottom:4px solid #e5a900;display:flex;align-items:center;justify-content:center;margin-top:-22px}
+.plus.on{transform:scale(1.06)}
+/* modal & toast */
+.mask{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;align-items:center;justify-content:center;padding:20px}
+.mask.show{display:flex}
+.sheet{background:#fff;border-radius:20px;padding:18px;width:100%;max-width:360px;max-height:85vh;overflow:auto;text-align:center}
+.dt{font-size:17px;font-weight:800;margin:6px 0}
+.db{font-size:14px;color:#555;margin-bottom:8px;text-align:left}
+.drow{display:flex;gap:8px;margin-top:12px}.drow .btn{flex:1}
+.toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:#3c3c3c;color:#fff;border-radius:14px;padding:9px 14px;font-size:13px;font-weight:700;z-index:95;opacity:0;pointer-events:none;transition:opacity .2s;max-width:86%;text-align:center}
+.toast.show{opacity:1}
+.up{font-size:12px;font-weight:700;color:#e5a900;letter-spacing:3px}
+.big{font-size:22px;font-weight:800;margin:8px 0 4px}
+/* onboard */
+.ob{min-height:calc(100vh - 46px);background:#fff}
+.top{margin-bottom:10px}.bk2{font-size:28px;color:#afafaf;font-weight:700;padding:0 10px 0 2px;cursor:pointer}
+.prog{flex:1;height:14px;background:#e5e5e5;border-radius:7px;overflow:hidden}.prog div{height:14px;background:#58cc02;border-radius:7px;transition:width .4s}
+.say{display:flex;align-items:flex-end;gap:8px;margin:6px 0 16px}.say-img{width:90px;flex-shrink:0}.say .bubble{flex:1}
+.opt{display:flex;align-items:center;gap:10px;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:14px;padding:7px 10px;margin-bottom:8px;cursor:pointer;text-align:left}
+.opt.on{background:#ddf4ff;border-color:#84d8ff}
+.climb{display:flex;flex-wrap:wrap;justify-content:center;margin:20px 0}
+.cn{width:32px;height:32px;border-radius:16px;background:#e5e5e5;color:#afafaf;font-weight:700;display:flex;align-items:center;justify-content:center;margin:5px;border-bottom:3px solid #cecece;transition:all .2s}
+.cn.lit{background:#58cc02;color:#fff;border-color:#46a302;transform:scale(1.1)}
+.num{font-size:36px;font-weight:800;color:#58cc02}
+.tip{margin-top:20px;text-align:left;font-size:13px;background:#fff4d1;border-color:#ffde7a;color:#8a5200;font-weight:700}
+/* home */
+.head{display:flex;align-items:center;gap:10px;background:#58cc02;color:#fff;padding:10px 14px}
+.ava{width:38px;height:38px;border-radius:13px;background:#ffc800;color:#7a5600;font-weight:800;font-size:17px;display:flex;align-items:center;justify-content:center;border-bottom:3px solid #e5a900}
+.nick{font-weight:700;font-size:15px}.sub{font-size:11px;color:#e3ffcc}
+.fire{background:#46a302;border-radius:10px;padding:3px 8px;font-weight:700;font-size:13px}
+.chat{display:flex;align-items:center;gap:8px;background:#fff;padding:10px 12px;border-bottom:2px solid #e5e5e5}
+.croc{width:96px;flex-shrink:0;cursor:pointer}
+.todo-btn{justify-content:flex-start}
+.todo{padding:9px 0;border-bottom:2px solid #f3f3f3}.todo:last-child{border-bottom:none}.todo b{cursor:pointer}
+.map{position:relative;background:#d7f5c2;margin-top:10px}
+.node{cursor:pointer}
+.fabs{position:absolute;left:10px;top:10px;z-index:5}
+.fab{width:40px;height:40px;border-radius:14px;background:#fff;border:2px solid #e5e5e5;border-bottom-width:4px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:8px;cursor:pointer}
+.more{text-align:center;font-size:11px;color:#46a302;padding:6px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;text-align:center}
+.stats>div{border-radius:10px;padding:6px 2px}.stats small{display:block;font-size:11px;font-weight:700}.stats b{font-size:15px}
+.s1{background:#d7ffb8;color:#46a302}.s2{background:#ddf4ff;color:#1899d6}.s3{background:#ffdfe0;color:#ea2b2b}
+/* add */
+.tabs{display:flex;background:#fff;border:2px solid #e5e5e5;border-radius:14px;padding:3px;margin-bottom:10px}
+.t{flex:1;text-align:center;padding:8px 0;border-radius:11px;font-weight:700;font-size:13px;color:#999;cursor:pointer}.t.on{background:#58cc02;color:#fff}
+.hint{background:#ddf4ff;color:#1899d6;border-radius:10px;padding:7px 9px;font-weight:700;font-size:13px;margin-bottom:6px}
+.warn{background:#ffdfe0;color:#ea2b2b;border-radius:10px;padding:7px 9px;font-weight:700;font-size:13px;margin-bottom:6px}
+.net{margin-top:4px;font-weight:800;color:#46a302;font-size:15px}
+.paid{margin-top:12px;font-weight:700;cursor:pointer}
+.box{width:22px;height:22px;border-radius:7px;border:2px solid #e5e5e5;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;margin-right:8px;flex-shrink:0;cursor:pointer}
+.box.on{background:#58cc02;border-color:#46a302}.box.big{width:28px;height:28px;border-bottom-width:3px}
+/* order */
+.tags{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.sel{border:none;font-family:inherit;appearance:none;-webkit-appearance:none}
+.step{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:2px solid #f3f3f3}
+.dinput{border:none;background:transparent;color:#999;font-size:12px;font-family:inherit;padding:0}
+.dim{color:#afafaf;text-decoration:line-through}
+.line{padding:6px 0;border-bottom:2px solid #f5f5f5}.green{color:#46a302}
+/* calendar */
+.legend{font-size:11px;color:#777;margin:10px 0 6px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.wk{color:#afafaf;font-weight:700;font-size:12px;margin-bottom:3px}
+.cd{min-height:40px;border-radius:9px;border:2px solid #f0f0f0;font-weight:700;font-size:13px;padding-top:3px;background:#fff;cursor:pointer}
+.cd.ex{background:#fff4d1}.cd.td{border-color:#58cc02}.cd.sel{background:#ddf4ff;border-color:#84d8ff}
+.dots{font-size:8px;line-height:1}
+.it{padding:10px 0;border-bottom:2px solid #f3f3f3;cursor:pointer}.it:last-child{border-bottom:none}
+.exw{background:#fff4d1;color:#cd7900;border-radius:10px;padding:8px 10px;font-weight:700;font-size:12px;margin-bottom:7px}
+/* book */
+.m{border-radius:16px;padding:12px}.m small{display:block;font-size:12px;font-weight:700}.m b{font-size:20px;font-weight:800}
+.m1{background:#d7ffb8;border-bottom:4px solid #a5ed6e}.m1 small{color:#46a302}
+.m2{background:#fff4d1;border-bottom:4px solid #ffde7a}.m2 small{color:#cd7900}
+.rebw{background:#ffdfe0;color:#ea2b2b;border-radius:12px;padding:9px 11px;font-weight:700;margin-top:10px}
+.bar{height:10px;background:#e5e5e5;border-radius:5px;margin:8px 0 5px;overflow:hidden}.bar div{height:10px;background:#58cc02;border-radius:5px;transition:width .3s}.bar div.gold{background:#ffc800}
+/* me */
+.prof{display:flex;align-items:center;gap:10px;cursor:pointer}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.tile{background:#fff;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:16px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;line-height:1.5}
+.tile .muted{font-weight:500;font-size:11px}
+.ic{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:5px}
+/* skins & cups */
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 10px}
+.sk{background:#fff;border:2px solid #e5e5e5;border-bottom-width:4px;border-radius:14px;padding:4px 2px 7px;text-align:center;position:relative;font-size:12px;font-weight:700;cursor:pointer}
+.sk.sel{border-color:#84d8ff;background:#f2fbff}.sk.wear{border-color:#58cc02}
+.sk svg{margin:0 auto}
+.bd{position:absolute;top:4px;font-size:10px;color:#fff;border-radius:7px;padding:0 6px;font-style:normal;z-index:2}.bd.g{right:5px;background:#58cc02}.bd.r{left:5px;background:#ff4b4b}
+.lockt{color:#afafaf}
+.cup{display:flex;align-items:center;gap:10px}
+.cic{width:40px;height:40px;border-radius:13px;background:#e5e5e5;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}.cic.on{background:#fff4d1}
+/* check */
+.who{background:#ddf4ff;border-color:#84d8ff;color:#1899d6}
+.ck{display:flex;align-items:flex-start;padding:8px 0;border-bottom:2px solid #f5f5f5;font-size:13px;line-height:1.6;cursor:pointer}
+.res{margin-top:10px;background:#fafafa;border-radius:12px;padding:10px;font-size:13px}
+.res mark{background:#ffdfe0;color:#ea2b2b;font-weight:700;border-radius:4px;padding:0 2px}
+.good{color:#46a302;font-weight:700;margin-top:5px}.bad{color:#ea2b2b;font-weight:700;margin-top:5px}.warnt{color:#cd7900;margin-top:5px}
+/* media kit */
+.kit{padding:14px;background:#f2f4f7;min-height:100%;color:#101828}
+.sheet2{background:#fff;border:1px solid #e4e7ec;border-radius:22px;overflow:hidden}
+.hero{background:#0b3d2e;color:#fff;padding:20px;position:relative;overflow:hidden}
+.rel{position:relative;z-index:2}
+.stp{position:absolute;top:-20px;width:28px;height:260px;background:#11533f;transform:rotate(25deg);z-index:1}.stp.s1{right:130px}.stp.s2{right:80px}.stp.s3{right:30px}
+.kicker{font-size:10px;letter-spacing:2.5px;color:#b6f36a;font-weight:700}
+.kav{width:56px;height:56px;border-radius:28px;background:#b6f36a;color:#0b3d2e;font-size:23px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-right:12px;border:3px solid #11533f}
+.knm{font-size:21px;font-weight:800}.ksub{font-size:12px;color:#a7d7c0;margin-top:2px}
+.kpill{font-size:10px;font-weight:700;background:#11533f;color:#b6f36a;border-radius:15px;padding:4px 9px;margin-right:6px}
+.kst{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 20px 15px}
+.kst b{display:block;font-size:19px;font-weight:800}.kst b small{font-size:11px}.kst span{font-size:10px;color:#667085}.kst i{display:block;width:20px;height:3px;background:#b6f36a;border-radius:2px;margin-top:6px}
+.ksec{padding:15px 20px;border-top:1px solid #f2f4f7}
+.klab{font-size:10px;color:#667085;letter-spacing:1.5px;font-weight:700;margin-bottom:9px}
+.kchip{display:inline-block;font-size:11px;font-weight:700;color:#0b3d2e;background:#eaf7dc;border-radius:15px;padding:5px 11px;margin:0 6px 6px 0}
+.kworks{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.kworks>div{height:110px;border-radius:13px;padding:9px;display:flex;flex-direction:column;justify-content:space-between}
+.kworks b{display:block;font-size:12px}.kworks small{font-size:10px}
+.kbr{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.kbr div{border:1px solid #e4e7ec;border-radius:11px;padding:11px 2px;text-align:center;font-size:12px;font-weight:700;color:#344054;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #f2f4f7;font-size:13px}
+.kp span{font-weight:700;color:#0b3d2e}.kp.hot{background:#f0f9eb;border-radius:11px;padding:9px;margin:0 -9px;border-bottom:none}
+.kp em{font-style:normal;font-size:9px;background:#0b3d2e;color:#b6f36a;border-radius:5px;padding:1px 5px;margin-left:4px}
+.ksm{font-size:11px;color:#667085;margin-top:6px}
+.kdays{display:grid;grid-template-columns:repeat(14,1fr);gap:3px}
+.kdays i{aspect-ratio:1;border-radius:4px;background:#0b3d2e}.kdays i.busy{background:#e4e7ec}
+.kfoot{display:flex;justify-content:space-between;padding:13px 20px;background:#0b3d2e;font-size:10px;color:#a7d7c0}.kfoot b{color:#b6f36a}
+.kbtn{display:block;width:100%;margin:14px 0 10px;background:#0b3d2e;color:#b6f36a;border:none;border-radius:14px;padding:12px;font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.ktg{background:#fff;border:1px solid #e4e7ec;border-radius:17px;padding:0 15px;margin-bottom:7px}
+.ktg .row{padding:10px 0;border-bottom:1px solid #f2f4f7;font-size:14px}.ktg .row:last-child{border-bottom:none}
+.sw{width:44px;height:26px;border-radius:13px;background:#d0d5dd;position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:10px;background:#fff;transition:left .2s}
+.sw.on{background:#0b3d2e}.sw.on i{left:21px;background:#b6f36a}
+
+/* 融合新增：商单大厅专属样式，保留原多邻国游戏化视觉 */
+.mk-page{padding:12px 12px 94px;min-height:calc(100vh - 70px);background:#f7fff0}.mk-hero{background:#0b3d2e;color:#fff;border-radius:22px;padding:24px 20px 17px;position:relative;overflow:hidden;box-shadow:0 8px 0 rgba(11,61,46,.08)}.mk-hero:after{content:'✦';position:absolute;top:-29px;right:-15px;font-size:155px;color:rgba(182,243,106,.12)}.mk-eyebrow{letter-spacing:1.6px;color:#b6f36a;font-size:10px;font-weight:800}.mk-hero h2{font-size:27px;line-height:1.2;margin:9px 0}.mk-hero h2 span{color:#b6f36a}.mk-hero p{margin:0;color:#e0f5e5;font-size:13px}.mk-hero-foot{display:flex;flex-wrap:wrap;gap:5px;margin-top:17px}.mk-hero-foot span{border:1px solid rgba(255,255,255,.24);border-radius:20px;font-size:10px;padding:4px 6px}.mk-tabs{display:flex;gap:4px;background:#fff;padding:5px;border:2px solid #e5e5e5;border-radius:15px;margin:13px 0}.mk-tab{border:0;background:transparent;flex:1;padding:11px 4px;font-size:13px;font-weight:800;color:#849085;border-radius:10px;cursor:pointer}.mk-tab.active{color:#0b3d2e;background:#dff8c5}.mk-note{background:#fff9e8;border:1px solid #ffe1a3;border-radius:12px;color:#82611a;padding:10px 12px;font-size:12px;line-height:1.6;margin:10px 0}.mk-searchrow{margin:13px 0}.mk-searchrow input{background:#fff}.mk-filter{display:flex;gap:6px;overflow-x:auto;padding:1px 0 9px}.mk-chip{background:#fff;border:2px solid #dfe8d8;border-bottom-width:3px;border-radius:30px;padding:7px 11px;white-space:nowrap;color:#52634b;font-size:11px;font-weight:800;cursor:pointer}.mk-chip.on{background:#0b3d2e;color:#b6f36a;border-color:#0b3d2e}.mk-job{background:#fff;border:2px solid #e5eae4;border-bottom-width:4px;border-radius:18px;padding:16px;margin-bottom:11px}.mk-job h3{font-size:16px;line-height:1.4;margin:11px 0 10px;color:#243526}.mk-row{display:flex;justify-content:space-between;align-items:center;gap:9px}.mk-row b{font-size:13px}.mk-sub{font-size:12px;color:#859086;line-height:1.6;margin:8px 0}.mk-muted{font-size:10px;color:#98a69b}.mk-tag{font-size:10px;border-radius:20px;padding:5px 8px;background:#e8f8df;color:#3e7e13;font-weight:800;white-space:nowrap}.mk-tag.warm{background:#fff3d6;color:#c18414}.mk-job-bottom{padding-top:14px;margin-top:12px;border-top:1px dashed #e5eae4}.mk-job-bottom small{color:#8a988b;display:block;font-size:10px;margin-bottom:4px}.mk-job-bottom strong,.mk-row strong{color:#0b3d2e;font-size:18px}.mk-soft,.mk-box{border:2px solid #e4eae3;background:#fff;border-radius:18px;padding:16px;margin:12px 0}.mk-soft{background:#eafce1;border-color:#d8f2cc}.mk-soft p,.mk-box p{margin:8px 0;color:#647064;font-size:12px;line-height:1.7}.mk-mini-title{font-weight:800;color:#19482e}.mk-empty{text-align:center;color:#7a8d7c;font-size:13px;line-height:2;padding:38px 12px}.mk-empty .btn{display:block;margin:12px auto}.mk-sectionhead{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;font-size:15px}.mk-sectionhead span{font-size:12px;color:#869388}.mk-footnav{text-align:center;display:flex;flex-direction:column;gap:12px;padding:20px 0}.mk-footnav span{font-size:11px;color:#9aa89c}.mk-text-btn{background:none;border:none;color:#39815e;font-size:12px;font-weight:800;padding:4px;cursor:pointer}.mk-text-btn.danger{color:#e35b5b}.mk-detail-head{background:#0b3d2e;color:#fff;padding:20px;border-radius:20px;margin:0 0 12px}.mk-detail-head span{font-size:10px;font-weight:700;color:#b6f36a}.mk-detail-head h2{margin:9px 0 12px;font-size:22px;line-height:1.35}.mk-detail-head p{font-size:12px;line-height:1.6;color:#d3eedd}.mk-line{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:12px 3px;border-bottom:1px solid #e3e9df;font-size:13px}.mk-line span{color:#82918a;flex-shrink:0}.mk-line b{text-align:right;line-height:1.5}.mk-box h4,.mk-box h3{margin:0 0 5px;font-size:15px;color:#163c27}.mk-cta{margin-top:16px;padding:13px!important}.mk-form-head{background:#e7fbd6;border-radius:18px;padding:18px}.mk-form-head span{font-size:11px;color:#4f9b27;font-weight:800}.mk-form-head h2{font-size:18px;margin:7px 0}.mk-form-head p{color:#5e7958;font-size:12px;line-height:1.6;margin:0}.mk-page label.label{display:block}.mk-page .textarea{height:86px}.mk-check{display:flex;align-items:flex-start;gap:10px;padding:13px 10px;margin-top:12px;border-radius:14px;background:#fff;border:1px solid #dfe9db;font-size:12px;line-height:1.5}.mk-check input{width:18px;height:18px;accent-color:#399d24;flex-shrink:0}.mk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mk-grid label{font-size:11px;font-weight:700;color:#66776b;display:block}.mk-grid input{margin-top:6px;min-width:0}.mk-calc .input{font-size:13px}.mk-result{display:grid;grid-template-columns:1fr;gap:5px;background:#e7f7dc;border-radius:14px;padding:12px;margin:14px 0}.mk-result>div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #d6eacb;align-items:center}.mk-result>div:last-child{border:0}.mk-result span{font-size:12px;color:#60715f}.mk-result strong{font-size:18px;color:#0b3d2e}.mk-calc small{font-size:11px;color:#92a192}.mk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.mk-stats div{background:#fff;border:2px solid #dfedd8;border-radius:14px;padding:12px 4px;text-align:center}.mk-stats b{display:block;color:#0b3d2e;font-size:23px}.mk-stats small{display:block;color:#8a998b;font-size:10px}.mk-statusbtn{display:flex;gap:5px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #eee;margin-top:12px}
+
+</style></head><body>
+<div id="app"><div class="bar" id="bar">咔咔商单</div><main id="main"></main></div>
+<nav id="nav"></nav><div id="modal" class="mask"></div><div id="toast" class="toast"></div>
+<script>
+const happy = '<path d="M-29 -22 Q-22 -30 -15 -22 M15 -22 Q22 -30 29 -22" fill="none" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/>';
+const open = '<circle cx="-22" cy="-22" r="7" fill="#fff"/><circle cx="22" cy="-22" r="7" fill="#fff"/><circle cx="-20" cy="-21" r="3.5" fill="#2b2b2b"/><circle cx="24" cy="-21" r="3.5" fill="#2b2b2b"/><circle cx="-19" cy="-23" r="1.2" fill="#fff"/><circle cx="25" cy="-23" r="1.2" fill="#fff"/>';
+const big = '<circle cx="-22" cy="-23" r="9" fill="#fff"/><circle cx="22" cy="-23" r="9" fill="#fff"/><circle cx="-20" cy="-22" r="5" fill="#2b2b2b"/><circle cx="24" cy="-22" r="5" fill="#2b2b2b"/><circle cx="-18" cy="-25" r="2" fill="#fff"/><circle cx="26" cy="-25" r="2" fill="#fff"/>';
+const sleepy = '<path d="M-29 -21 H-15 M15 -21 H29" stroke="#2b2b2b" stroke-width="3.5" stroke-linecap="round"/>';
+const shades = '<rect x="-34" y="-30" width="22" height="13" rx="5" fill="#2b2b2b"/><rect x="12" y="-30" width="22" height="13" rx="5" fill="#2b2b2b"/><path d="M-12 -25 H12" stroke="#2b2b2b" stroke-width="3"/><path d="M-29 -27 l6 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+const snarkEyes = c => '<circle cx="-22" cy="-21" r="7" fill="#fff"/><circle cx="22" cy="-21" r="7" fill="#fff"/><circle cx="-19" cy="-19" r="3.5" fill="#2b2b2b"/><circle cx="25" cy="-19" r="3.5" fill="#2b2b2b"/><path d="M-30 -22 A8 8 0 0 1 -14 -22 Z M14 -22 A8 8 0 0 1 30 -22 Z" fill="' + c + '"/>';
+const crazyEyes = '<circle cx="-22" cy="-23" r="10" fill="#fff"/><circle cx="22" cy="-22" r="6" fill="#fff"/><circle cx="-25" cy="-26" r="3" fill="#2b2b2b"/><circle cx="21" cy="-20" r="3" fill="#2b2b2b"/>';
+const smile = '<path d="M-9 17 Q0 26 9 17" fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/>';
+const smirk = '<path d="M-10 22 Q2 25 12 16" fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"/>';
+const scream = '<ellipse cx="0" cy="20" rx="8" ry="10" fill="#c0392b"/><ellipse cx="0" cy="24" rx="5" ry="4" fill="#ff8a8a"/>';
+const star = (x, y, r, c) => { let p = ''; for (let k = 0; k < 10; k++) { const a = Math.PI / 5 * k - Math.PI / 2, rr = k % 2 ? r * 0.45 : r; p += (k ? 'L' : 'M') + (x + rr * Math.cos(a)).toFixed(1) + ' ' + (y + rr * Math.sin(a)).toFixed(1); } return '<path d="' + p + 'Z" fill="' + c + '"/>'; };
+
+function croc(o, mood) {
+  o = Object.assign({ body: '#58cc02', base: '#46a302', jaw: '#46a302', bump: '#58cc02' }, o);
+  const rot = { g: -6, s: -16, c: -32 }[mood];
+  let eyes = o.eyes || open, mouth = o.mouth !== undefined ? o.mouth : smile;
+  if (mood === 'g' && !o.eyes) eyes = happy;
+  if (mood === 's') { if (!o.eyes || o.eyes === happy || o.eyes === big) eyes = snarkEyes(o.bump); if (o.mouth === undefined) mouth = smirk; }
+  if (mood === 'c') { if (o.eyes !== shades && o.eyes !== sleepy) eyes = crazyEyes; if (o.mouth === undefined || o.mouth === '') mouth = scream; }
+  let extra = mood === 'c' ? '<path d="M-58 -34 l-8 -4 M-56 -22 l-10 0 M-58 -10 l-8 4" stroke="#2b2b2b" stroke-width="2.5" stroke-linecap="round"/>' : '';
+  return (o.under || '') + (o.behind || '') +
+    '<ellipse cx="0" cy="44" rx="40" ry="5" fill="#000" opacity="0.08"/>' +
+    '<rect x="-42" y="2" width="84" height="40" rx="14" fill="' + o.base + '"/>' +
+    '<rect x="-42" y="0" width="84" height="36" rx="14" fill="' + o.body + '"/>' + (o.bodyPat || '') +
+    (o.noBlush ? '' : '<ellipse cx="-27" cy="25" rx="7" ry="4" fill="' + (o.blush || '#ffaec9') + '"/><ellipse cx="27" cy="25" rx="7" ry="4" fill="' + (o.blush || '#ffaec9') + '"/>') +
+    mouth + (o.bodyAcc || '') +
+    '<g transform="rotate(' + rot + ' -40 0)">' + (o.headBehind || '') +
+    '<rect x="-42" y="-16" width="84" height="16" rx="8" fill="' + o.jaw + '"/>' +
+    (o.jawPat !== undefined ? o.jawPat : '<path d="M-30 -16 h9 l-5 16 h-9 Z M-10 -16 h9 l-5 16 h-9 Z M10 -16 h9 l-5 16 h-9 Z" fill="#fff" opacity="0.85"/>') +
+    '<path d="M-34 0 l4 6 l4 -6 Z M-4 0 l4 6 l4 -6 Z M26 0 l4 6 l4 -6 Z" fill="#fff"/>' +
+    '<circle cx="-22" cy="-23" r="12" fill="' + o.bump + '"/><circle cx="22" cy="-23" r="12" fill="' + o.bump + '"/>' +
+    eyes + (o.head || '') + '</g>' + (o.side || '') + extra;
+}
+const wrap = s => '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -85 160 145" width="320" height="290">' + s + '</svg>';
+const sil = s => s.replace(/fill="(?!none)[^"]*"/g, 'fill="#d6d6d6"').replace(/stroke="(?!none)[^"]*"/g, 'stroke="#d6d6d6"').replace(/opacity="[^"]*"/g, '').replace(/<text[^>]*>[^<]*<\/text>/g, '') +
+  '<circle cx="0" cy="0" r="24" fill="#ffffff"/><path d="M-8 -8 Q-8 -18 0 -18 Q9 -18 9 -9 Q9 -3 2 0 Q0 1 0 6" fill="none" stroke="#b5b5b5" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="14" r="3.5" fill="#b5b5b5"/>';
+
+const SKO = {
+  default: {},
+  r1: { bodyAcc: '<rect x="-15" y="9" width="30" height="17" rx="4" fill="#fff" stroke="#cecece" stroke-width="2"/><path d="M-8 14 h16 M-8 20 h10" stroke="#afafaf" stroke-width="2.5" stroke-linecap="round"/>' },
+  r2: { head: '<path d="M-27 -33 A27 19 0 0 1 27 -33 Z" fill="#ffc800"/><rect x="-31" y="-36" width="62" height="6" rx="3" fill="#e5a900"/>', bodyAcc: '<path d="M-13 0 L0 12 L13 0" fill="none" stroke="#1cb0f6" stroke-width="2.5"/><rect x="-9" y="11" width="18" height="13" rx="3" fill="#ddf4ff" stroke="#1cb0f6" stroke-width="2"/>' },
+  r3: { head: '<rect x="30" y="-48" width="5" height="24" rx="2" fill="#ffc800" transform="rotate(25 32 -36)"/>', side: '<rect x="44" y="8" width="26" height="19" rx="3" fill="#3c3c3c"/><rect x="44" y="1" width="26" height="6" rx="2" fill="#fff"/><path d="M48 1 l4 6 M56 1 l4 6 M64 1 l4 6" stroke="#3c3c3c" stroke-width="2.5"/>' },
+  r4: { head: '<path d="M-25 -33 A25 15 0 0 1 25 -33 Z" fill="#1cb0f6"/><ellipse cx="25" cy="-34" rx="13" ry="3.5" fill="#1899d6"/>', side: '<rect x="-64" y="4" width="15" height="26" rx="4" fill="#3c3c3c"/><rect x="-60" y="-7" width="3" height="12" rx="1.5" fill="#3c3c3c"/><rect x="-61" y="8" width="9" height="7" rx="2" fill="#84d8ff"/>' },
+  r5: { head: '<path d="M-35 -26 A35 30 0 0 1 35 -26" fill="none" stroke="#3c3c3c" stroke-width="4"/><rect x="-41" y="-32" width="9" height="16" rx="4" fill="#ff4b4b"/><rect x="32" y="-32" width="9" height="16" rx="4" fill="#ff4b4b"/><path d="M-37 -17 Q-34 -4 -18 -4" fill="none" stroke="#3c3c3c" stroke-width="2.5"/><circle cx="-17" cy="-4" r="3.5" fill="#3c3c3c"/>' },
+  r6: { head: '<ellipse cx="0" cy="-38" rx="26" ry="9" fill="#ea2b2b"/><circle cx="0" cy="-47" r="3.5" fill="#ea2b2b"/>', side: '<path d="M48 10 L72 -2 L72 30 L48 20 Z" fill="#ffc800"/><rect x="41" y="10" width="9" height="10" rx="2" fill="#e5a900"/>' },
+  r7: { eyes: shades, bodyAcc: '<rect x="-40" y="1" width="80" height="9" rx="4.5" fill="#ffc800"/><rect x="16" y="6" width="9" height="20" rx="3" fill="#ffc800"/>', head: '<ellipse cx="0" cy="-38" rx="26" ry="9" fill="#ea2b2b"/><circle cx="0" cy="-47" r="3.5" fill="#ea2b2b"/>' },
+  r8: { body: '#2b3a67', base: '#1e2a4f', noBlush: 1, bodyAcc: '<path d="M-11 0 L0 17 L11 0 Z" fill="#fff"/><path d="M-9 4 L0 8 L-9 12 Z M9 4 L0 8 L9 12 Z" fill="#ea2b2b"/>', side: '<rect x="49" y="4" width="3" height="28" rx="1.5" fill="#cecece"/><circle cx="50.5" cy="0" r="10" fill="#ff86d0"/><path d="M50.5 0 m-5 0 a5 5 0 1 1 5 5" fill="none" stroke="#fff" stroke-width="2"/>' },
+  r9: { eyes: shades, body: '#ffc800', base: '#e5a900', noBlush: 1, bodyAcc: '<path d="M-11 0 L0 17 L11 0 Z" fill="#fff"/><path d="M-9 4 L0 8 L-9 12 Z M9 4 L0 8 L9 12 Z" fill="#2b2b2b"/><path d="M-30 6 Q0 30 30 6" fill="none" stroke="#fff6c8" stroke-width="3" stroke-dasharray="3 3"/>' },
+  r10: { under: '<rect x="-58" y="38" width="116" height="12" rx="6" fill="#ea2b2b"/>', head: '<path d="M-19 -34 L-19 -50 L-9 -41 L0 -55 L9 -41 L19 -50 L19 -34 Z" fill="#ffc800" stroke="#e5a900" stroke-width="2" stroke-linejoin="round"/><circle cx="0" cy="-44" r="2.5" fill="#ff4b4b"/>', side: '<circle cx="-58" cy="-6" r="5.5" fill="#ffc800"/><rect x="-62" y="0" width="8" height="21" rx="3" fill="#ffc800"/><rect x="-66" y="21" width="16" height="7" rx="2" fill="#e5a900"/>' + star(60, -14, 6, '#ffc800') },
+  c_beauty: { body: '#ff9ecf', base: '#e57fb3', jaw: '#f07ab8', bump: '#ff9ecf', blush: '#ff5fa8', jawPat: '', mouth: '<path d="M-9 16 Q0 24 9 16 Q0 20 -9 16 Z" fill="#ea2b6b"/>', bodyPat: star(-28, 10, 4, '#fff') + star(30, 30, 3.5, '#fff'), head: '<path d="M-4 -36 L-22 -48 L-22 -30 Z M4 -36 L22 -48 L22 -30 Z" fill="#ea2b6b"/><circle cx="0" cy="-36" r="5.5" fill="#ff5fa8"/>', side: '<rect x="50" y="2" width="6" height="30" rx="3" fill="#a05ad8" transform="rotate(20 53 17)"/><ellipse cx="47" cy="-2" rx="8" ry="11" fill="#ffc6e2" transform="rotate(20 47 -2)"/>' },
+  c_cat: { body: '#ffae3d', base: '#e8901c', jaw: '#ffae3d', bump: '#ffae3d', jawPat: '<path d="M-28 -16 l4 8 M-8 -16 l4 8 M12 -16 l4 8" stroke="#e8901c" stroke-width="3" stroke-linecap="round"/>', bodyPat: '<path d="M-30 4 l6 10 M-14 4 l6 10 M14 4 l6 10 M30 4 l-6 10" stroke="#e8901c" stroke-width="3" stroke-linecap="round"/>', bodyAcc: '<path d="M-40 18 h-14 M-40 23 h-12 M40 18 h14 M40 23 h12" stroke="#2b2b2b" stroke-width="1.8" stroke-linecap="round"/>', headBehind: '<path d="M-34 -28 L-26 -54 L-10 -34 Z M10 -34 L26 -54 L34 -28 Z" fill="#ffae3d"/><path d="M-28 -32 L-25 -46 L-16 -35 Z M16 -35 L25 -46 L28 -32 Z" fill="#ffd0a0"/>', behind: '<path d="M40 28 Q66 34 64 10 Q62 -2 70 -6" fill="none" stroke="#e8901c" stroke-width="9" stroke-linecap="round"/>' },
+  c_owl: { body: '#5b6ee1', base: '#4253c4', jaw: '#5b6ee1', bump: '#5b6ee1', eyes: sleepy, jawPat: '', blush: '#8a9aff', mouth: '<ellipse cx="0" cy="19" rx="4.5" ry="4" fill="#2b2b2b"/>', bodyPat: star(-26, 12, 5, '#ffde7a') + star(4, 24, 4, '#ffde7a') + star(28, 10, 5, '#ffde7a'), head: '<path d="M-30 -32 Q-2 -66 32 -42 Q24 -36 28 -32 Z" fill="#8a9aff"/><circle cx="36" cy="-44" r="7" fill="#ffc800"/><rect x="-32" y="-37" width="62" height="8" rx="4" fill="#c7cfff"/>', side: '<rect x="44" y="6" width="28" height="22" rx="9" fill="#fff" stroke="#c7cfff" stroke-width="2"/>' },
+  c_rabbit: { body: '#ffffff', base: '#e0dbe8', jaw: '#f4eef8', bump: '#ffffff', jawPat: '<rect x="-6" y="-2" width="5" height="8" rx="1.5" fill="#fff" stroke="#e0dbe8"/><rect x="1" y="-2" width="5" height="8" rx="1.5" fill="#fff" stroke="#e0dbe8"/>', blush: '#ff9ecf', headBehind: '<ellipse cx="-16" cy="-52" rx="9" ry="24" fill="#fff" stroke="#e0dbe8" stroke-width="2" transform="rotate(-12 -16 -52)"/><ellipse cx="16" cy="-52" rx="9" ry="24" fill="#fff" stroke="#e0dbe8" stroke-width="2" transform="rotate(12 16 -52)"/><ellipse cx="-16" cy="-52" rx="4" ry="16" fill="#ffc6e2" transform="rotate(-12 -16 -52)"/><ellipse cx="16" cy="-52" rx="4" ry="16" fill="#ffc6e2" transform="rotate(12 16 -52)"/>', side: '<circle cx="-46" cy="26" r="10" fill="#fff" stroke="#e0dbe8" stroke-width="2"/><circle cx="56" cy="14" r="12" fill="#e5a900"/><circle cx="56" cy="14" r="8" fill="#ffc800"/>' },
+  c_lion: { body: '#ff4b4b', base: '#c92a2a', jaw: '#ffc800', bump: '#ff4b4b', eyes: big, blush: '#ffd0a0', bodyPat: '<path d="M-42 8 H42 M-42 14 H42" stroke="#ffc800" stroke-width="3"/>', behind: '<path d="M-46 30 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0 q6 14 12 0" fill="#fff"/>', jawPat: '<path d="M-38 -12 h76" stroke="#ff4b4b" stroke-width="3"/>', head: '<ellipse cx="-22" cy="-37" rx="13" ry="6" fill="#fff"/><ellipse cx="22" cy="-37" rx="13" ry="6" fill="#fff"/><path d="M0 -36 l-6 -14 l12 0 Z" fill="#ffc800"/><circle cx="0" cy="-52" r="5" fill="#ff4b4b"/>' },
+  c_box: { body: '#d9a066', base: '#b9824a', eyes: big, noBlush: 1, mouth: '', bodyPat: '<rect x="-6" y="0" width="12" height="36" fill="#f2d3a8"/><rect x="12" y="10" width="26" height="16" rx="3" fill="#fff"/><path d="M16 15 h18 M16 21 h12" stroke="#ff4b4b" stroke-width="2.5" stroke-linecap="round"/>', side: '<path d="M-48 -6 l-10 -10 M-50 4 l-14 0 M48 -6 l10 -10" stroke="#ff4b4b" stroke-width="3" stroke-linecap="round"/>' },
+  c_pumpkin: { body: '#ff9600', base: '#d97a00', jaw: '#ff9600', bump: '#ff9600', eyes: big, jawPat: '', bodyPat: '<path d="M-22 2 Q-26 18 -22 34 M0 2 V34 M22 2 Q26 18 22 34" fill="none" stroke="#e57a00" stroke-width="2.5"/>', head: '<rect x="-3" y="-48" width="6" height="14" rx="3" fill="#46a302"/><path d="M3 -44 q10 -8 14 0 q-8 2 -14 0" fill="#58cc02"/>', side: '<path d="M48 8 l6 -5 l14 0 l6 5 l-6 5 l-14 0 Z" fill="#ce82ff"/>' },
+  c_santa: { body: '#ff4b4b', base: '#c92a2a', jaw: '#ff4b4b', bump: '#ff4b4b', jawPat: '', noBlush: 1, bodyPat: '<rect x="-42" y="22" width="84" height="14" rx="7" fill="#fff"/><rect x="-42" y="12" width="84" height="6" fill="#2b2b2b"/><rect x="-6" y="10" width="12" height="10" rx="2" fill="#ffc800"/>', mouth: '<path d="M-16 4 Q-16 18 0 20 Q16 18 16 4 Q8 8 0 6 Q-8 8 -16 4 Z" fill="#fff"/>', head: '<path d="M-30 -34 Q-6 -70 30 -56 L24 -34 Z" fill="#ff4b4b"/><rect x="-34" y="-38" width="64" height="9" rx="4.5" fill="#fff"/><circle cx="32" cy="-56" r="7" fill="#fff"/>' },
+  c_tux: { body: '#3c3c3c', base: '#2b2b2b', noBlush: 1, mouth: '', bodyPat: '<path d="M-12 0 L0 20 L12 0 Z" fill="#fff"/><path d="M-10 4 L0 8 L-10 12 Z M10 4 L0 8 L10 12 Z" fill="#ffc800"/>', head: '<rect x="-16" y="-62" width="32" height="26" rx="3" fill="#2b2b2b"/><rect x="-26" y="-39" width="52" height="6" rx="3" fill="#2b2b2b"/><rect x="-16" y="-45" width="32" height="5" fill="#ffc800"/>', side: '<circle cx="-58" cy="-6" r="5.5" fill="#ffc800"/><rect x="-62" y="0" width="8" height="21" rx="3" fill="#ffc800"/><rect x="-66" y="21" width="16" height="7" rx="2" fill="#e5a900"/>' }
+};
+
+
+const G = '#c9c9c9', G2 = '#e5e5e5';
+const tabs = {
+  home: a => '<ellipse cx="22" cy="34" rx="18" ry="9" fill="' + (a ? '#46a302' : G) + '"/><ellipse cx="22" cy="32" rx="18" ry="9" fill="' + (a ? '#58cc02' : G2) + '"/><rect x="21" y="8" width="3" height="22" rx="1.5" fill="' + (a ? '#8a5a2b' : G) + '"/><path d="M24 9 Q32 11 30 15 Q32 19 24 19 Z" fill="' + (a ? '#ff4b4b' : G) + '"/>',
+  cal: a => '<rect x="7" y="11" width="30" height="27" rx="8" fill="' + (a ? '#84d8ff' : G) + '"/><rect x="7" y="9" width="30" height="26" rx="8" fill="' + (a ? '#fff' : '#f5f5f5') + '" stroke="' + (a ? '#1cb0f6' : G) + '" stroke-width="2.5"/><path d="M8 17 h28 v-1 a7 7 0 0 0 -7 -7 h-14 a7 7 0 0 0 -7 7 Z" fill="' + (a ? '#1cb0f6' : G) + '"/><rect x="14" y="5" width="3" height="8" rx="1.5" fill="' + (a ? '#1899d6' : G) + '"/><rect x="27" y="5" width="3" height="8" rx="1.5" fill="' + (a ? '#1899d6' : G) + '"/><circle cx="18" cy="24" r="1.8" fill="' + (a ? '#3c3c3c' : G) + '"/><circle cx="26" cy="24" r="1.8" fill="' + (a ? '#3c3c3c' : G) + '"/><path d="M18 28 Q22 31.5 26 28" fill="none" stroke="' + (a ? '#3c3c3c' : G) + '" stroke-width="2" stroke-linecap="round"/>',
+  book: a => '<ellipse cx="20" cy="33" rx="12" ry="5" fill="' + (a ? '#e5a900' : G) + '"/><rect x="8" y="27" width="24" height="6" fill="' + (a ? '#e5a900' : G) + '"/><ellipse cx="20" cy="27" rx="12" ry="5" fill="' + (a ? '#ffc800' : G2) + '"/><ellipse cx="20" cy="24" rx="12" ry="5" fill="' + (a ? '#e5a900' : G) + '"/><rect x="8" y="18" width="24" height="6" fill="' + (a ? '#e5a900' : G) + '"/><ellipse cx="20" cy="18" rx="12" ry="5" fill="' + (a ? '#ffc800' : G2) + '"/><circle cx="31" cy="15" r="9" fill="' + (a ? '#ffde7a' : G2) + '" stroke="' + (a ? '#e5a900' : G) + '" stroke-width="2.5"/><path d="M27 11 l4 5 l4 -5 M31 16 v6 M28 18 h6" fill="none" stroke="' + (a ? '#cd7900' : G) + '" stroke-width="1.8" stroke-linecap="round"/>',
+  me: a => '<rect x="6" y="20" width="32" height="16" rx="8" fill="' + (a ? '#46a302' : G) + '"/><rect x="6" y="18" width="32" height="15" rx="7.5" fill="' + (a ? '#58cc02' : G2) + '"/><circle cx="14" cy="14" r="7" fill="' + (a ? '#58cc02' : G2) + '"/><circle cx="30" cy="14" r="7" fill="' + (a ? '#58cc02' : G2) + '"/><circle cx="14" cy="14" r="4" fill="#fff"/><circle cx="30" cy="14" r="4" fill="#fff"/><circle cx="15" cy="15" r="2" fill="' + (a ? '#3c3c3c' : G) + '"/><circle cx="31" cy="15" r="2" fill="' + (a ? '#3c3c3c' : G) + '"/><path d="M17 27 Q22 31 27 27" fill="none" stroke="' + (a ? '#2b7000' : G) + '" stroke-width="2" stroke-linecap="round"/>'
+};
+
+tabs.market = a => '<rect x="6" y="16" width="32" height="22" rx="6" fill="' + (a?'#58cc02':G) + '"/><path d="M15 16v-4a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v4" stroke="' + (a?'#46a302':G) + '" stroke-width="3" fill="none"/><rect x="6" y="22" width="32" height="5" fill="#f7fff0" opacity=".8"/><rect x="19" y="23" width="6" height="10" rx="2" fill="' + (a?'#ffc800':'#fff') + '"/>';
+
+var store = (function () {
+// 咔咔商单 · 数据层：所有数据都存在手机本地（wx storage）
+const KEY = 'kaka_v1';
+let S = null;
+
+/* ---------- 日期工具 ---------- */
+function pad(n) { return n < 10 ? '0' + n : '' + n; }
+function fmt(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function parseDate(s) { const a = s.split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+function today() { return fmt(new Date()); }
+function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return fmt(d); }
+function daysFromToday(s) { const t = parseDate(today()); return Math.round((parseDate(s) - t) / 86400000); }
+function md(s) { return s ? +s.slice(5, 7) + '/' + +s.slice(8, 10) : ''; }
+function money(n) { n = Math.round(n || 0); return '¥' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function wan(n) { n = +n || 0; return n >= 10000 ? (Math.round(n / 1000) / 10) + 'w' : String(n); }
+
+/* ---------- 预设 ---------- */
+const CATS = ['美妆护肤', '个护清洁', '服饰鞋包', '食品饮料', '酒水', '母婴', '宠物', '家居家装', '3C 数码', '家电', '汽车', '游戏', '音乐推广', 'APP 推广', '影视综艺', '动漫 / IP', '本地生活', '文旅推广', '教育培训', '电商平台', '金融', '医疗健康'];
+const CAT_WORDS = {
+  '美妆护肤': ['精华', '口红', '面膜', '护肤', '彩妆', '粉底', '美妆', '防晒', '香水', '眼影', '乳液', '面霜'],
+  '个护清洁': ['洗发', '沐浴', '牙膏', '纸巾', '洗衣', '身体乳'],
+  '服饰鞋包': ['衣服', '鞋', '包', '服饰', '外套', '羽绒服', '珠宝', '首饰'],
+  '食品饮料': ['零食', '饮料', '奶茶', '咖啡', '食品', '速食', '牛奶', '茶饮', '火锅底料'],
+  '酒水': ['啤酒', '白酒', '红酒', '酒'],
+  '母婴': ['奶粉', '纸尿裤', '母婴', '宝宝'],
+  '宠物': ['猫粮', '狗粮', '宠物', '猫砂'],
+  '家居家装': ['家具', '家纺', '收纳', '床垫', '装修'],
+  '3C 数码': ['耳机', '手机', '电脑', '相机', '平板', '手表', '音箱', '数码'],
+  '家电': ['冰箱', '洗衣机', '空调', '吹风机', '扫地机', '家电'],
+  '汽车': ['汽车', '车型', '新能源', '试驾'],
+  '游戏': ['游戏', '手游', '新游', '公测', '预约'],
+  '音乐推广': ['音乐', '新歌', 'BGM', '音推', '歌曲', '单曲'],
+  'APP 推广': ['APP', 'app', '下载', '拉新', '短剧'],
+  '影视综艺': ['电影', '剧集', '综艺', '定档', '上映'],
+  '动漫 / IP': ['动漫', '动画', '手办', '周边', '漫展', '潮玩'],
+  '本地生活': ['探店', '餐厅', '酒店', '门店', '团购'],
+  '文旅推广': ['景区', '文旅', '旅游', '古镇', '景点'],
+  '教育培训': ['课程', '网课', '学习', '培训', '考研'],
+  '电商平台': ['大促', '双十一', '618', '平台'],
+};
+const FORMS = ['口播', '剧情', '测评', '植入', '开箱', '直播', '图文'];
+const CHANNELS = ['星图', '水下', '其他平台'];
+const PERSONAS = ['自动', '温柔', '毒舌', '发疯'];
+const BANNED = ['最', '第一', '唯一', '顶级', '首选', '100%', '根治', '永久', '国家级', '绝对', '美白', '全网'];
+
+/* ---------- 等级 ---------- */
+const RANKS = [
+  ['群演', [0, 1, 2]], ['场务', [3, 5, 7, 9]], ['场记', [12, 15, 18, 21]], ['副导演', [25, 30, 35, 40, 45]],
+  ['执行导演', [50, 60, 70, 80, 90]], ['导演', [100, 120, 140, 160, 180]], ['金牌导演', [200, 230, 260, 290, 320]],
+  ['制片人', [350, 400, 450, 500, 550]], ['金牌制片人', [600, 680, 760, 840, 920]], ['影帝 / 影后', [1000]]
+];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+function rankOf(n) {
+  let big = 0, sub = 0;
+  for (let i = 0; i < RANKS.length; i++) {
+    const th = RANKS[i][1];
+    for (let j = 0; j < th.length; j++) if (n >= th[j]) { big = i; sub = j; }
+  }
+  let name;
+  if (big === 9) { const stars = Math.floor((n - 1000) / 100) + 1; name = '影帝 / 影后 ★' + stars; }
+  else name = RANKS[big][0] + ' ' + ROMAN[sub];
+  // 下一级门槛
+  let next = null;
+  const all = [];
+  RANKS.forEach((r, i) => r[1].forEach((t, j) => all.push({ t, i, j })));
+  for (let k = 0; k < all.length; k++) if (all[k].t > n) { next = all[k]; break; }
+  if (!next) next = { t: Math.floor(n / 100) * 100 + 100, i: 9, j: 0 };
+  const nextName = next.i === 9 ? '影帝 / 影后' : RANKS[next.i][0] + ' ' + ROMAN[next.j];
+  return { big, sub, name, bigName: RANKS[big][0], next: next.t, nextName, nextBig: next.i > big ? RANKS[next.i][0] : '' };
+}
+
+/* ---------- 皮肤 ---------- */
+// type: rank 段位 / cat 品类 / ach 成就 / fest 节日限定
+const SKINS = [
+  { id: 'default', name: '原味咔咔', type: 'base', cond: '默认' },
+  { id: 'r1', name: '群演', type: 'rank', big: 0, cond: '0 单' },
+  { id: 'r2', name: '场务', type: 'rank', big: 1, cond: '累计 3 单' },
+  { id: 'r3', name: '场记', type: 'rank', big: 2, cond: '累计 12 单' },
+  { id: 'r4', name: '副导演', type: 'rank', big: 3, cond: '累计 25 单' },
+  { id: 'r5', name: '执行导演', type: 'rank', big: 4, cond: '累计 50 单' },
+  { id: 'r6', name: '导演', type: 'rank', big: 5, cond: '累计 100 单' },
+  { id: 'r7', name: '金牌导演', type: 'rank', big: 6, cond: '累计 200 单' },
+  { id: 'r8', name: '制片人', type: 'rank', big: 7, cond: '累计 350 单' },
+  { id: 'r9', name: '金牌制片人', type: 'rank', big: 8, cond: '累计 600 单' },
+  { id: 'r10', name: '影帝 / 影后', type: 'rank', big: 9, cond: '累计 1000 单' },
+  { id: 'c_beauty', name: '美妆达人', type: 'cat', cat: '美妆护肤', need: 10, cond: '美妆护肤做满 10 单' },
+  { id: 'c_cat', name: '铲屎官', type: 'cat', cat: '宠物', need: 10, cond: '宠物做满 10 单' },
+  { id: 'c_owl', name: '夜猫子', type: 'ach', cond: '凌晨 0–5 点完成一个步骤', hidden: true },
+  { id: 'c_tux', name: '颁奖礼服', type: 'fest', win: ['12-27', '12-31'], cond: '年度颁奖礼（12/27–12/31）限定' },
+  { id: 'c_box', name: '双十一快递盒', type: 'fest', win: ['11-10', '11-13'], cond: '双十一（11/10–11/13）限定' },
+  { id: 'c_pumpkin', name: '万圣南瓜', type: 'fest', win: ['10-25', '11-01'], cond: '万圣节（10/25–11/1）限定' },
+  { id: 'c_santa', name: '圣诞老人', type: 'fest', win: ['12-20', '12-26'], cond: '圣诞（12/20–12/26）限定' },
+  { id: 'c_lion', name: '春节舞狮', type: 'fest', win: ['01-20', '02-20'], cond: '春节前后限定' },
+  { id: 'c_rabbit', name: '中秋玉兔', type: 'fest', win: ['09-10', '10-10'], cond: '中秋前后限定' }
+];
+function inWindow(win) { const t = today().slice(5); return win[0] <= win[1] ? (t >= win[0] && t <= win[1]) : (t >= win[0] || t <= win[1]); }
+
+/* ---------- 持久化 ---------- */
+function blank() {
+  return {
+    v: 1,
+    profile: { nick: '', fans: 0, cats: [], persona: '自动', onboarded: false },
+    orders: [],
+    skins: { owned: ['default', 'r1'], wear: 'default', seen: ['default', 'r1'] },
+    streak: 0, best: 0, night: false, seq: 1
+  };
+}
+function load() {
+  if (S) return S;
+  try { S = wx.getStorageSync(KEY) || null; } catch (e) { S = null; }
+  if (!S || !S.v) S = blank();
+  return S;
+}
+function save() { try { wx.setStorageSync(KEY, S); } catch (e) { wx.showToast({ title: '保存失败，手机空间可能不够', icon: 'none' }); } }
+function get() { return load(); }
+function reset() { S = blank(); save(); }
+
+/* ---------- 单子 ---------- */
+function isDone(o) { return o.steps.every(s => s.ok); }
+function nextStep(o) { for (let i = 0; i < o.steps.length; i++) if (!o.steps[i].ok) return o.steps[i]; return null; }
+function net(o) { return (+o.price || 0) * (1 - (+o.reb || 0) / 100) - (+o.cost || 0); }
+function find(id) { return load().orders.filter(o => o.id === id)[0]; }
+function makeSteps(pub, hist) {
+  if (hist) return [{ s: '发布视频', d: pub, ok: true, at: pub }];
+  return [
+    { s: '交脚本', d: addDays(pub, -6), ok: false },
+    { s: '拍摄', d: addDays(pub, -3), ok: false },
+    { s: '发布视频', d: pub, ok: false }
+  ];
+}
+function addOrder(o) {
+  const st = load();
+  o.id = 'o' + Date.now() + (st.seq++);
+  o.createdAt = Date.now();
+  if (isDone(o)) o.doneAt = o.pub;
+  st.orders.push(o);
+  const unlocked = refreshSkins();
+  save();
+  return { order: o, unlocked };
+}
+function updateOrder(o) { save(); }
+function removeOrder(id) { const st = load(); st.orders = st.orders.filter(o => o.id !== id); refreshSkins(); save(); }
+function doneOrders() { return load().orders.filter(isDone).sort((a, b) => (a.doneAt || '') < (b.doneAt || '') ? -1 : (a.doneAt || '') > (b.doneAt || '') ? 1 : a.createdAt - b.createdAt); }
+function todos() {
+  return load().orders.filter(o => !isDone(o)).map(o => { const s = nextStep(o); return { o, s, n: daysFromToday(s.d) }; }).sort((a, b) => a.n - b.n);
+}
+// 完成某一步；返回事件信息
+function completeStep(id, idx) {
+  const st = load(), o = find(id);
+  if (!o) return null;
+  const step = o.steps[idx];
+  if (step.ok) return null;
+  const before = doneOrders().length, rankBefore = rankOf(before);
+  const late = daysFromToday(step.d) < 0;
+  step.ok = true; step.at = today();
+  st.streak = late ? 0 : st.streak + 1;
+  if (st.streak > st.best) st.best = st.streak;
+  const h = new Date().getHours();
+  if (h < 5) st.night = true;
+  let finished = false;
+  if (isDone(o)) { o.doneAt = today(); finished = true; }
+  const after = doneOrders().length, rankAfter = rankOf(after);
+  const unlocked = refreshSkins();
+  save();
+  return { late, finished, level: after, levelUp: rankAfter.name !== rankBefore.name ? rankAfter.name : '', unlocked, next: nextStep(o) };
+}
+function undoStep(id, idx) { const o = find(id); if (!o) return; o.steps[idx].ok = false; o.steps[idx].at = null; o.doneAt = null; save(); }
+
+/* ---------- 排他期 ---------- */
+function exclusiveConflict(cat, excludeId) {
+  const list = load().orders.filter(o => o.id !== excludeId && o.ex > 0 && o.cat === cat);
+  for (let i = 0; i < list.length; i++) {
+    const o = list[i], end = addDays(o.pub, o.ex);
+    if (daysFromToday(o.pub) <= 0 && daysFromToday(end) >= 0) return { brand: o.brand, end };
+    if (daysFromToday(o.pub) > 0) return { brand: o.brand, end, upcoming: true };
+  }
+  return null;
+}
+
+/* ---------- 皮肤解锁 ---------- */
+function catCount(cat) { return doneOrders().filter(o => o.cat === cat).length; }
+function skinStatus(sk) {
+  const st = load(), owned = st.skins.owned.indexOf(sk.id) >= 0;
+  if (owned) return { owned: true };
+  if (sk.type === 'rank') { const r = rankOf(doneOrders().length); return { owned: false, progress: '现在 ' + doneOrders().length + ' 单', can: r.big >= sk.big }; }
+  if (sk.type === 'cat') return { owned: false, progress: '现在 ' + catCount(sk.cat) + '/' + sk.need };
+  if (sk.type === 'fest') return { owned: false, claim: inWindow(sk.win), gone: !inWindow(sk.win) };
+  return { owned: false };
+}
+function refreshSkins() {
+  const st = load(), got = [];
+  const r = rankOf(doneOrders().length);
+  SKINS.forEach(sk => {
+    if (st.skins.owned.indexOf(sk.id) >= 0) return;
+    let ok = false;
+    if (sk.type === 'rank' && r.big >= sk.big) ok = true;
+    if (sk.type === 'cat' && catCount(sk.cat) >= sk.need) ok = true;
+    if (sk.id === 'c_owl' && st.night) ok = true;
+    if (ok) { st.skins.owned.push(sk.id); got.push(sk); }
+  });
+  return got;
+}
+function claimSkin(id) { const st = load(); if (st.skins.owned.indexOf(id) < 0) st.skins.owned.push(id); save(); }
+function wearSkin(id) { load().skins.wear = id; save(); }
+function crocImg(mood, skin) {
+  const st = load(), id = skin || st.skins.wear || 'default';
+  return '/images/k/' + id + '_' + ({ gentle: 'g', snark: 's', crazy: 'c' }[mood] || 'g') + '.svg';
+}
+
+/* ---------- 情绪与台词 ---------- */
+function autoMood() { const t = todos()[0]; if (!t) return 'gentle'; return t.n < 0 ? 'crazy' : t.n <= 2 ? 'snark' : 'gentle'; }
+function mood() { const p = load().profile.persona; return p === '温柔' ? 'gentle' : p === '毒舌' ? 'snark' : p === '发疯' ? 'crazy' : autoMood(); }
+function lines() {
+  const st = load(), m = mood(), t = todos()[0], D = doneOrders(), n = D.length, r = rankOf(n);
+  const L = [];
+  if (t) {
+    const b = '「' + t.o.brand + '」';
+    if (m === 'crazy') L.push(t.n < 0 ? '啊啊啊' + b + '逾期 ' + (-t.n) + ' 天了！！你还有心思看地图？？' : '咔咔咔咔！！' + b + '快' + t.s.s + '啊！！', '咔咔咔！！NG！！全体 NG！！' + b + '在等你！！');
+    else if (m === 'snark') L.push(b + '还没' + t.s.s + '？我嘴都张开了。', '品牌方的钱倒是挺想要的嘛，' + t.s.s + '呢？');
+    else L.push(b + (t.n === 0 ? '今天' : t.n + ' 天后') + t.s.s + '，有灵感先记两笔吧～');
+  } else L.push(n ? '手上的单子全交完了！今天也是靠谱的博主呢～' : '还没有单子哦，点下面的黄色加号建第一单吧！');
+  if (n) {
+    L.push('再完成 ' + (r.next - n) + ' 单就升到「' + r.nextName + '」' + (r.nextBig ? '，还能解锁新皮肤' : '') + '！');
+    const best = D.reduce((a, b) => (+b.views || 0) > (+a.views || 0) ? b : a, D[0]);
+    if (+best.views) L.push('「' + best.brand + '」那条播放 ' + best.views + ' 万，到现在还是你的最佳战绩。');
+  }
+  if (st.streak >= 2) L.push('连续准时 ' + st.streak + ' 步了，保持住，别让我发疯。');
+  L.push('喝水了吗？博主也是要喝水的。', '你知道吗，我的嘴就是你的进度条。');
+  const unpaid = st.orders.filter(o => isDone(o) && !o.paid).length;
+  if (unpaid) L.push('还有 ' + unpaid + ' 单没回款，要不要去账本催一催？');
+  return L;
+}
+
+/* ---------- 成就 ---------- */
+function achievements() {
+  const st = load(), D = doneOrders(), n = D.length;
+  const paid = st.orders.filter(o => o.paid).length;
+  const brands = {}; D.forEach(o => { brands[o.brand] = (brands[o.brand] || 0) + 1; });
+  const maxBrand = Object.keys(brands).reduce((a, k) => Math.max(a, brands[k]), 0);
+  const cats = {}; D.forEach(o => { cats[o.cat] = (cats[o.cat] || 0) + 1; });
+  const maxCat = Object.keys(cats).reduce((a, k) => Math.max(a, cats[k]), 0);
+  const months = {}; st.orders.filter(o => o.paid).forEach(o => { const k = (o.doneAt || o.pub).slice(0, 7); months[k] = (months[k] || 0) + net(o); });
+  const bestMonth = Object.keys(months).reduce((a, k) => Math.max(a, months[k]), 0);
+  return [
+    ['开机大吉', '完成第 1 单', n, 1], ['小有名气', '累计 10 单', n, 10], ['片约不断', '累计 50 单', n, 50], ['咔咔影帝', '累计 100 单', n, 100],
+    ['一条过', '连续 5 步准时', st.best, 5], ['零 NG', '连续 20 步准时', st.best, 20],
+    ['第一桶金', '第一笔回款', paid, 1], ['回款侠', '累计回款 8 单', paid, 8], ['万元户', '单月到手破 1 万', Math.round(bestMonth), 10000],
+    ['回头客', '同一品牌合作 2 次', maxBrand, 2], ['老铁品牌', '同一品牌合作 5 次', maxBrand, 5],
+    ['品类小能手', '同一品类做满 5 单', maxCat, 5], ['跨界王', '做过 5 个品类', Object.keys(cats).length, 5],
+    ['夜猫子', '隐藏成就', st.night ? 1 : 0, 1, true]
+  ].map(a => ({ name: a[0], desc: a[1], cur: Math.min(a[2], a[3]), need: a[3], ok: a[2] >= a[3], hidden: !!a[4], pct: Math.min(100, Math.round(a[2] / a[3] * 100)) }));
+}
+
+/* ---------- 规则识别（暂代 AI） ---------- */
+function parseText(t) {
+  const r = { brand: '', cat: '', form: '', ch: '', price: 0, reb: 0, pub: '', ex: 0 };
+  let m = t.match(/品牌(?:方|名)?[:：\s]*([^\s，,。；;\n]+)/) || t.match(/【([^】]+?)(?:\s*brief|提报单)?】/i);
+  if (m) r.brand = m[1].replace(/(brief|提报单)$/i, '').trim();
+  m = t.match(/(?:报价|价格|费用|预算|金额|合作费)[:：\s]*([\d.]+)\s*(w|W|万|k|K|千)?/);
+  if (!m) m = t.match(/([\d.]+)\s*(w|W|万|k|K|千|元)/);
+  if (m) { let v = parseFloat(m[1]); const u = m[2] || ''; if (/w|W|万/.test(u)) v *= 10000; else if (/k|K|千/.test(u)) v *= 1000; r.price = Math.round(v); }
+  m = t.match(/返点[:：\s]*(\d+)\s*%/) || t.match(/(\d+)\s*%\s*返点/); if (m) r.reb = +m[1];
+  m = t.match(/排他[^\d]{0,4}(\d+)\s*天/); if (m) r.ex = +m[1];
+  const y = new Date().getFullYear();
+  m = t.match(/(20\d\d)[-/.年](\d{1,2})[-/.月](\d{1,2})/);
+  if (m) r.pub = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]);
+  else { m = t.match(/(\d{1,2})月(\d{1,2})[日号]?/) || t.match(/(?:发布|上线|发)[^\d]{0,4}(\d{1,2})[/.-](\d{1,2})/) || t.match(/(\d{1,2})[/.](\d{1,2})\s*(?:发|上线|发布)/) || t.match(/(?:^|[^\d])(\d{1,2})\/(\d{1,2})(?:[^\d]|$)/); if (m) { let d = y + '-' + pad(+m[1]) + '-' + pad(+m[2]); if (daysFromToday(d) < -60) d = (y + 1) + d.slice(4); r.pub = d; } }
+  if (/星图/.test(t)) r.ch = '星图'; else if (/水下|私单|报备外/.test(t)) r.ch = '水下';
+  for (let i = 0; i < FORMS.length; i++) if (t.indexOf(FORMS[i]) >= 0) { r.form = FORMS[i]; break; }
+  for (const k in CAT_WORDS) { if (CAT_WORDS[k].some(w => t.indexOf(w) >= 0)) { r.cat = k; break; } }
+  return r;
+}
+function parseBrief(t) {
+  const L = [];
+  let m = t.match(/卖点[:：]([^\n]*)/);
+  if (m) m[1].split(/\s*\d+\s*[.、)）]\s*|[；;]/).map(x => x.trim()).filter(Boolean).forEach(x => L.push(['卖点', '口播提到：' + x]));
+  m = t.match(/(?:必须|要求)[:：]([^\n]*)/);
+  if (m) m[1].split(/[，,；;。]/).map(x => x.trim()).filter(Boolean).forEach(x => L.push(['必须', x]));
+  m = t.match(/(?:禁止|不得|不能)[:：]([^\n]*)/);
+  if (m) m[1].split(/[，,；;。]/).map(x => x.trim()).filter(Boolean).forEach(x => L.push(['禁止', x]));
+  const tags = t.match(/#[^\s#，,。]+/g); if (tags) tags.forEach(x => { if (!L.some(l => l[1].indexOf(x) >= 0)) L.push(['必须', '带话题 ' + x]); });
+  m = t.match(/(时长[^，,。\n]*)/); if (m) L.push(['格式', '视频' + m[1].replace(/^视频/, '')]);
+  m = t.match(/(挂[^，,。\n]*(组件|链接|购物车))/); if (m) L.push(['格式', '发布时' + m[1]]);
+  if (!L.length) t.split(/\n+/).map(x => x.trim()).filter(x => x.length > 2).slice(0, 12).forEach(x => L.push(['要求', x]));
+  return L;
+}
+function checkScript(t, brand) {
+  const found = BANNED.filter(w => t.indexOf(w) >= 0);
+  const brandN = brand ? t.split(brand).length - 1 : 0;
+  return { found, brandN, falsePos: t.indexOf('第一次') >= 0 && found.indexOf('第一') >= 0 };
+}
+
+/* ---------- 导出 ---------- */
+function csv() {
+  const head = ['品牌', '品类', '形式', '渠道', '报价', '返点%', '制作成本', '到手', '发布日', '状态', '是否回款', '播放(万)', '点赞(万)', '备注'];
+  const rows = load().orders.map(o => [o.brand, o.cat, o.form, o.ch, o.price, o.reb, o.cost, Math.round(net(o)), o.pub, isDone(o) ? '已完成' : '进行中', o.paid ? '是' : '否', o.views || '', o.likes || '', (o.note || '').replace(/[\n,]/g, ' ')]);
+  return [head].concat(rows).map(r => r.join(',')).join('\n');
+}
+
+return {
+  load, save, get, reset, fmt, parseDate, today, addDays, daysFromToday, md, money, wan, pad,
+  CATS, FORMS, CHANNELS, PERSONAS, BANNED, RANKS, SKINS,
+  rankOf, isDone, nextStep, net, find, makeSteps, addOrder, updateOrder, removeOrder, doneOrders, todos,
+  completeStep, undoStep, exclusiveConflict, skinStatus, refreshSkins, claimSkin, wearSkin, crocImg, inWindow,
+  mood, lines, achievements, parseText, parseBrief, checkScript, csv, catCount
+};
+
+})();
+
+/* ===== 网页版：存储适配 ===== */
+var STATE_KEY = 'kaka_v1';
+var memState = null, saveTimer = null, dbRef = null, saving = false, pendingSave = false;
+var wx = {
+  getStorageSync: function () { return memState; },
+  setStorageSync: function (k, v) { memState = v; schedulePersist(); },
+  showToast: function (o) { toast(o.title); }
+};
+function schedulePersist() { clearTimeout(saveTimer); saveTimer = setTimeout(persist, 700); }
+async function persist() {
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(memState)); } catch (e) {}
+  if (!dbRef) return;
+  if (saving) { pendingSave = true; return; }
+  saving = true;
+  try { await dbRef.set({ state: JSON.parse(JSON.stringify(memState)), at: Date.now() }); setSync('已同步'); }
+  catch (e) { setSync(e && e.code === 'quota_exceeded' ? '云端空间满了' : '暂时没同步上'); }
+  saving = false;
+  if (pendingSave) { pendingSave = false; persist(); }
+}
+function setSync(t) { var el = document.getElementById('sync'); if (el) el.textContent = t; }
+
+/* ===== 音效（浏览器实时合成，不需要音频文件） ===== */
+var AC = null;
+function soundOn() { var st = memState; return !st || st.sound !== false; }
+function ac() {
+  if (!AC) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { AC = new C(); } catch (e) { return null; } }
+  if (AC.state === 'suspended') { try { AC.resume(); } catch (e) {} }
+  return AC;
+}
+function tone(freq, start, dur, type, vol, slideTo) {
+  var c = ac(); if (!c) return;
+  var t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(start, dur, vol, hp) {
+  var c = ac(); if (!c) return;
+  var t = c.currentTime + start, n = Math.floor(c.sampleRate * dur), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  var s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  s.buffer = buf; f.type = 'highpass'; f.frequency.value = hp || 1800; g.gain.value = vol || 0.5;
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+var sfx = {
+  pop: function () { if (!soundOn()) return; tone(520, 0, 0.07, 'sine', 0.08, 780); },
+  ka: function () { if (!soundOn()) return; noise(0, 0.05, 0.7, 2200); tone(180, 0, 0.08, 'triangle', 0.35, 90); },
+  ding: function () { if (!soundOn()) return; tone(1046, 0, 0.35, 'sine', 0.18); tone(1568, 0.06, 0.4, 'sine', 0.12); },
+  pass: function () { if (!soundOn()) return; sfx.ka(); tone(784, 0.08, 0.16, 'square', 0.07); tone(1046, 0.18, 0.3, 'square', 0.07); },
+  levelup: function () { if (!soundOn()) return; sfx.ka(); [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(f, 0.1 + i * 0.09, 0.22, 'square', 0.07); }); tone(1568, 0.6, 0.6, 'triangle', 0.12); },
+  unlock: function () { if (!soundOn()) return; [1318, 1568, 2093, 2637].forEach(function (f, i) { tone(f, i * 0.07, 0.3, 'sine', 0.1); }); },
+  ng: function () { if (!soundOn()) return; noise(0, 0.05, 0.6, 1500); tone(220, 0.04, 0.35, 'sawtooth', 0.12, 110); },
+  crazy: function () { if (!soundOn()) return; for (var i = 0; i < 4; i++) noise(i * 0.09, 0.04, 0.6, 2200); tone(700, 0.05, 0.4, 'sawtooth', 0.07, 1400); },
+  snark: function () { if (!soundOn()) return; tone(400, 0, 0.12, 'triangle', 0.12, 300); tone(300, 0.13, 0.18, 'triangle', 0.1, 220); },
+  coin: function () { if (!soundOn()) return; tone(988, 0, 0.08, 'square', 0.08); tone(1318, 0.08, 0.3, 'square', 0.08); },
+  step: function (i) { if (!soundOn()) return; tone(440 * Math.pow(2, (i % 12) / 12), 0, 0.12, 'square', 0.06); },
+  err: function () { if (!soundOn()) return; tone(200, 0, 0.12, 'square', 0.06); tone(160, 0.12, 0.16, 'square', 0.06); }
+};
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('.btn,.chip,.nv,.tile,.fab,.opt,.sk,.cd,.t,.kbtn,.sw,.box,.ck') : null;
+  if (el && !el.hasAttribute('data-nosfx')) sfx.pop();
+}, true);
+function toggleSound() { memState.sound = !soundOn(); store.save(); if (soundOn()) sfx.ding(); toast(soundOn() ? '音效已打开 🔊' : '音效已关闭 🔇'); render(); }
+
+/* ===== 网页版：界面 ===== */
+var MOODK = { gentle: 'g', snark: 's', crazy: 'c' };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function crocSVG(id, mood, w, lock) {
+  var o = SKO[id] || SKO['default'];
+  var inner = croc(o, MOODK[mood] || mood || 'g');
+  if (lock) inner = sil(inner);
+  return '<svg viewBox="-80 -85 160 145" width="' + (w || 120) + '" style="display:block;max-width:100%;height:auto">' + inner + '</svg>';
+}
+function tabIcon(k, on) { return '<svg viewBox="0 0 44 44" width="40" height="40">' + tabs[k](on) + '</svg>'; }
+function $(id) { return document.getElementById(id); }
+var tt;
+function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast show'; clearTimeout(tt); tt = setTimeout(function () { el.className = 'toast'; }, 2200); }
+function vib() { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
+
+/* 弹窗（页面不能用 alert/confirm/prompt） */
+function dialog(opts) {
+  var m = $('modal');
+  var html = '<div class="sheet pop">' + (opts.img || '') + (opts.title ? '<div class="dt">' + opts.title + '</div>' : '') + (opts.body ? '<div class="db">' + opts.body + '</div>' : '');
+  if (opts.input !== undefined) html += '<input id="dlgIn" class="input" value="' + esc(opts.input) + '" placeholder="' + esc(opts.placeholder || '') + '" ' + (opts.numeric ? 'inputmode="numeric"' : '') + '><div class="err" id="dlgErr"></div>';
+  html += '<div class="drow">';
+  (opts.buttons || [{ text: '知道了', cls: 'pri' }]).forEach(function (b, i) { html += '<button class="btn ' + (b.cls || '') + '" data-i="' + i + '">' + b.text + '</button>'; });
+  m.innerHTML = html + '</div></div>';
+  m.className = 'mask show';
+  m.querySelectorAll('.drow button').forEach(function (btn) {
+    btn.onclick = function () {
+      var b = opts.buttons ? opts.buttons[+btn.getAttribute('data-i')] : null;
+      if (b && b.fn) { var r = b.fn($('dlgIn') ? $('dlgIn').value : undefined); if (r === false) return; }
+      closeDialog();
+    };
+  });
+  if ($('dlgIn')) { $('dlgIn').oninput = function () { $('dlgErr').textContent = ''; }; setTimeout(function () { $('dlgIn').focus(); }, 50); }
+}
+function closeDialog() { $('modal').className = 'mask'; $('modal').innerHTML = ''; }
+function dlgErr(t) { $('dlgErr').textContent = t; return false; }
+
+/* ===== 路由 ===== */
+var V = { view: 'home', p: {} }, stack = [];
+var TABV = ['home', 'market', 'cal', 'add', 'book', 'me'];
+function go(view, p, push) {
+  if (push) stack.push({ view: V.view, p: V.p }); else if (TABV.indexOf(view) >= 0) stack = [];
+  V = { view: view, p: p || {} };
+  render(); window.scrollTo(0, 0);
+}
+function back() { var s = stack.pop(); if (s) { V = s; render(); } else go('home'); }
+function render() {
+  var st = store.get();
+  if (!st.profile.onboarded && V.view !== 'onboard') V = { view: 'onboard', p: {} };
+  var isTab = TABV.indexOf(V.view) >= 0;
+  $('nav').style.display = isTab ? 'flex' : 'none';
+  $('nav').innerHTML = TABV.map(function (k, i) {
+    var on = V.view === k;
+    if (k === 'add') return '<div class="nv" onclick="go(\'add\')"><div class="plus' + (on ? ' on' : '') + '"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 5v14M5 12h14" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div></div>';
+    var ic = { home: 'home', market: 'market', cal: 'cal', book: 'book', me: 'me' }[k];
+    return '<div class="nv' + (on ? ' on' : '') + '" onclick="go(\'' + k + '\')">' + tabIcon(ic, on) + '<i></i></div>';
+  }).join('');
+  var titles = { home: '咔咔商单', market:'接单广场', listing:'商单详情', apply:'自主报价', marketAdmin:'商务后台（演示）', cal: '档期日历', add: '建单', book: '账本', me: '我的', order: '单子详情', skins: '皮肤库', cups: '奖杯柜', card: '博主名片', check: '交付前自查', onboard: '欢迎来到咔咔商单' };
+  $('bar').className = 'bar' + (V.view === 'card' ? ' dark' : '');
+  $('bar').innerHTML = (isTab || V.view === 'onboard' ? '' : '<span class="bk" onclick="back()">‹</span>') + '<span>' + titles[V.view] + '</span><span id="sync" class="sync"></span>';
+  var fn = { home: vHome, market:vMarket, listing:vListing, apply:vApply, marketAdmin:vMarketAdmin, cal: vCal, add: vAdd, book: vBook, me: vMe, order: vOrder, skins: vSkins, cups: vCups, card: vCard, check: vCheck, onboard: vOnboard }[V.view];
+  $('main').innerHTML = fn();
+  if (after[V.view]) after[V.view]();
+}
+var after = {};
+
+/* ===== 新手引导 ===== */
+var OB = { step: 0, nick: '', fans: '', cats: [], persona: '自动', hist: '', histCat: '', err: '' };
+var PERS = [['自动', '跟着截止日自动切换（推荐）', 'gentle', '离截止越近，我越急。'], ['温柔', '永远好好说话', 'gentle', '今天也是靠谱的博主呢～'], ['毒舌', '嘴上不饶人', 'snark', '品牌方的钱倒是挺想要的嘛？'], ['发疯', '专治拖延症', 'crazy', '啊啊啊你人呢！！']];
+function say(t, mood, skin) { return '<div class="say"><div class="say-img">' + crocSVG(skin || 'default', mood || 'gentle', 90) + '</div><div class="bubble pop">' + t + '</div></div>'; }
+function vOnboard() {
+  var s = OB.step, h = '<div class="wrap ob">';
+  if (s > 0 && s < 5) h += '<div class="flex top"><span class="bk2" onclick="OB.step--;OB.err=\'\';render()">‹</span><div class="prog"><div style="width:' + (s / 5 * 100) + '%"></div></div></div>';
+  if (s === 0) h += '<div class="center"><div class="bob" style="width:190px;margin:30px auto 0">' + crocSVG('default', 'gentle', 190) + '</div><div class="big">咔！我是咔咔鳄</div><div class="muted lh">你的商单副导演<br>帮你记单、盯截止、算到手</div><button class="btn pri full mt" onclick="OB.step=1;render()">开始吧</button><button class="btn full" style="margin-top:12px" onclick="obDemo()">直接体验商单大厅（演示）</button></div>';
+  if (s === 1) h += say('先认识一下你！填一下抖音昵称和粉丝数～') + '<div class="label">抖音昵称</div><input class="input" id="obNick" value="' + esc(OB.nick) + '" placeholder="比如：橙子不吃橙"><div class="label">粉丝数</div><input class="input" id="obFans" inputmode="numeric" value="' + esc(OB.fans) + '" placeholder="比如：128000"><div class="err">' + OB.err + '</div><button class="btn pri full mt" onclick="obMe()">继续</button>';
+  if (s === 2) h += say('「' + esc(OB.nick) + '」你好！平时主要接哪些品类？可以多选') + '<div>' + store.CATS.map(function (c) { return '<span class="chip' + (OB.cats.indexOf(c) >= 0 ? ' on' : '') + '" onclick="obCat(\'' + c + '\')">' + c + '</span>'; }).join('') + '</div><div class="err">' + OB.err + '</div><button class="btn pri full mt" onclick="obCats()">继续</button>';
+  if (s === 3) {
+    var cur = PERS.filter(function (p) { return p[0] === OB.persona; })[0];
+    h += say(cur[3], cur[2]) + PERS.map(function (p) { return '<div class="opt' + (p[0] === OB.persona ? ' on' : '') + '" onclick="OB.persona=\'' + p[0] + '\';render()"><div style="width:56px">' + crocSVG('default', p[2], 56) + '</div><div><b>' + p[0] + '</b><div class="muted">' + p[1] + '</div></div></div>'; }).join('') + '<button class="btn pri full mt" onclick="obPersona()">就这个性格</button>';
+  }
+  if (s === 4) h += say('以前合作过哪些品牌？写进来，马上就能爬好几关！') + '<textarea class="textarea" id="obHist" placeholder="每行写一个品牌名，比如：&#10;山茶口红&#10;小鹿零食&#10;极光耳机">' + esc(OB.hist) + '</textarea><div class="label">这些主要是什么品类？（之后能改）</div><div>' + OB.cats.map(function (c) { return '<span class="chip' + (OB.histCat === c ? ' on' : '') + '" onclick="OB.hist=$(\'obHist\').value;OB.histCat=\'' + c + '\';render()">' + c + '</span>'; }).join('') + '</div><div class="err">' + OB.err + '</div><button class="btn pri full" onclick="obImport()">导入，开始爬关！</button><button class="btn ghost full" onclick="obSkip()">先跳过，以后再补</button>';
+  if (s === 9) h += '<div class="center"><div class="big" style="margin-top:60px">识别到 ' + OB.total + ' 单，正在爬关…</div><div class="climb" id="climb"></div><div class="num" id="climbN">第 0 关</div></div>';
+  if (s === 5) {
+    if (OB.newSkin) h += '<div class="center"><div class="up">升级啦</div><div class="big">' + OB.rank + '</div><div class="pop" style="width:200px;margin:0 auto">' + crocSVG(OB.newSkin, 'gentle', 200) + '</div><b>解锁了新皮肤！</b><div class="muted">之后在「我的 → 皮肤库」里随时换</div><button class="btn pri full mt" onclick="store.wearSkin(OB.newSkin);obDone()">马上换上</button><button class="btn full" style="margin-top:10px" onclick="obDone()">先放衣柜</button></div>';
+    else h += '<div class="center"><div class="bob" style="width:170px;margin:30px auto 0">' + crocSVG('default', 'gentle', 170) + '</div><div class="big">开机！</div><div class="muted">' + esc(OB.nick) + (OB.total ? ' · 已闯 ' + OB.total + ' 关 · ' + OB.rank : ' · 从第 1 关开始') + '</div><div class="card tip">提醒怎么用：每个截止日都能「加入手机日历」，到点手机一定会响。</div><button class="btn pri full mt" onclick="obDone()">进入闯关地图</button></div>';
+  }
+  return h + '</div>';
+}
+function obDemo(){var st=store.get();st.profile.nick=st.profile.nick||'演示博主';st.profile.fans=st.profile.fans||100000;st.profile.cats=st.profile.cats&&st.profile.cats.length?st.profile.cats:['游戏'];st.profile.persona=st.profile.persona||'自动';st.profile.onboarded=true;store.save();MK.section='jobs';go('market');}
+function obMe() { var n = $('obNick').value.trim(), f = $('obFans').value.trim(); OB.nick = n; OB.fans = f; if (!n) { OB.err = '昵称还没填'; return render(); } if (!/^\d+$/.test(f)) { OB.err = '粉丝数填数字就行，比如 128000'; return render(); } var st = store.get(); st.profile.nick = n; st.profile.fans = +f; store.save(); OB.err = ''; OB.step = 2; render(); }
+function obCat(c) { var i = OB.cats.indexOf(c); if (i >= 0) OB.cats.splice(i, 1); else OB.cats.push(c); OB.err = ''; render(); }
+function obCats() { if (!OB.cats.length) { OB.err = '至少选一个，之后还能改'; return render(); } var st = store.get(); st.profile.cats = OB.cats.slice(); store.save(); OB.histCat = OB.cats[0]; OB.err = ''; OB.step = 3; render(); }
+function obPersona() { var st = store.get(); st.profile.persona = OB.persona; store.save(); OB.step = 4; render(); }
+function obImport() {
+  OB.hist = $('obHist').value;
+  var names = OB.hist.split(/[\n,，、]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+  if (!names.length) { OB.err = '每行写一个合作过的品牌名，或者点“先跳过”'; return render(); }
+  if (names.length > 60) { OB.err = '一次最多 60 个，先导一部分吧'; return render(); }
+  var before = store.rankOf(store.doneOrders().length).name, t = store.today();
+  names.forEach(function (b, i) { var d = store.addDays(t, -names.length + i); store.addOrder({ brand: b, cat: OB.histCat || OB.cats[0], form: '', ch: '', price: 0, reb: 0, cost: 0, paid: true, rp: true, pub: d, ex: 0, note: '新手引导导入', steps: store.makeSteps(d, true) }); });
+  var r = store.rankOf(store.doneOrders().length), owned = store.get().skins.owned, newest = owned[owned.length - 1];
+  OB.total = names.length; OB.rank = r.name; OB.newSkin = (newest !== 'r1' && newest !== 'default') ? newest : null; OB.err = '';
+  OB.step = 9; render();
+  var k = 0, show = Math.min(12, names.length);
+  var tick = setInterval(function () {
+    k++; sfx.step(k);
+    var c = ''; for (var i = 0; i < show; i++) c += '<div class="cn' + (i < Math.min(k, show) ? ' lit' : '') + '">' + (i + 1) + '</div>';
+    if ($('climb')) { $('climb').innerHTML = c; $('climbN').textContent = '第 ' + k + ' 关'; }
+    if (k >= names.length) { clearInterval(tick); vib(); setTimeout(function () { OB.step = 5; render(); if (OB.newSkin) { sfx.levelup(); setTimeout(sfx.unlock, 750); } else sfx.pass(); }, 600); }
+  }, Math.max(120, Math.min(400, 2400 / names.length)));
+}
+function obSkip() { OB.total = 0; OB.newSkin = null; OB.step = 5; render(); }
+function obDone() { var st = store.get(); st.profile.onboarded = true; store.save(); OB.step = 0; go('home'); }
+
+/* ===== 闯关首页 ===== */
+var H = { li: 0, todoOpen: null, timer: null };
+function vHome() {
+  var st = store.get(), D = store.doneOrders(), n = D.length, r = store.rankOf(n), mood = store.mood(), wear = st.skins.wear;
+  var td = store.todos();
+  if (H.todoOpen === null) H.todoOpen = td.length > 0 && td[0].n <= 2;
+  var h = '<div class="head"><div class="ava">' + esc((st.profile.nick || '我').slice(0, 1)) + '</div><div class="grow"><div class="nick">' + esc(st.profile.nick) + '</div><div class="sub">' + store.wan(st.profile.fans) + ' 粉丝 · ' + r.name + ' · 第 ' + n + ' 关</div></div><div class="fire">🔥 ' + st.streak + '</div></div>';
+  h += '<div class="chat"><div class="croc bob" onclick="vib();talk();moodSfx()">' + crocSVG(wear, mood, 96) + '</div><div class="grow"><div class="bubble pop" id="line"></div><div class="flex" style="margin-top:8px;gap:6px"><button class="btn sm" style="font-size:12px" onclick="switchPersona()">性格：' + st.profile.persona + '　点我切换</button><button class="btn sm" data-nosfx style="font-size:12px" onclick="toggleSound()">' + (soundOn() ? '🔊' : '🔇') + '</button></div></div></div>';
+  h += '<div class="wrap" style="padding-bottom:0"><button class="btn full todo-btn" onclick="H.todoOpen=!H.todoOpen;render()">📋 接下来要做 ' + (td.length ? '<span class="tag t-redf">' + td.length + '</span>' : '') + '<span class="grow"></span><span class="muted">' + (H.todoOpen ? '收起' : '展开') + '</span></button>';
+  if (H.todoOpen) {
+    h += '<div class="card" style="margin-top:8px;padding:4px 14px">' + (td.length ? td.map(function (t) {
+      var lab = t.n < 0 ? '逾期 ' + (-t.n) + ' 天' : t.n === 0 ? '今天' : t.n + ' 天后', cls = t.n < 0 ? 't-red' : t.n <= 2 ? 't-yellow' : 't-green';
+      return '<div class="todo"><div class="row"><b onclick="go(\'order\',{id:\'' + t.o.id + '\'},true)">' + esc(t.o.brand) + ' · ' + t.s.s + '</b><span class="tag ' + cls + '">' + lab + '</span></div><div class="flex" style="margin-top:8px"><button class="btn sm pri" onclick="finish(\'' + t.o.id + '\',' + t.o.steps.indexOf(t.s) + ')">完成这一步</button><button class="btn sm" style="margin-left:8px" onclick="go(\'order\',{id:\'' + t.o.id + '\'},true)">详情 / 改日期</button></div></div>';
+    }).join('') : '<div class="empty">没有待办～点下面黄色加号建一单</div>') + '</div>';
+  }
+  h += '</div><div class="wrap" style="padding-bottom:2px"><div class="card" style="background:#0b3d2e;color:#fff;border-color:#0b3d2e;cursor:pointer" onclick="MK.section=\'jobs\';go(\'market\')"><div style="font-size:11px;color:#b6f36a;font-weight:800">NEW · 接单广场</div><div style="font-size:18px;font-weight:900;margin:6px 0">🎯 找品牌商单，自主报价</div><div style="font-size:12px;color:#e4f7e3">有真实项目后正式开放｜当前均为演示商单　›</div></div></div><div class="map"><div class="fabs"><div class="fab" onclick="go(\'cups\',{},true)">🏆</div><div class="fab" onclick="go(\'skins\',{},true)">👕</div><div class="fab" onclick="go(\'card\',{},true)">📇</div></div>' + mapSVG(D, n, wear) + '</div>';
+  return h;
+}
+function mapSVG(D, n, wear) {
+  var start = Math.max(1, n - 29), end = n + 6, N = end - start + 1, dy = 66, Hh = N * dy + 90, pts = [];
+  for (var i = start; i <= end; i++) pts.push({ i: i, x: 180 + 92 * Math.sin(i * 0.85), y: Hh - 45 - (i - start) * dy });
+  var d = 'M' + pts.map(function (p) { return p.x.toFixed(1) + ' ' + p.y; }).join(' L');
+  var s = '<svg viewBox="0 0 360 ' + Hh + '" width="100%" style="display:block">';
+  for (var k = 0; k < N; k += 2) s += '<ellipse cx="' + (k % 4 ? 320 : 40) + '" cy="' + (Hh - 70 - k * dy) + '" rx="28" ry="14" fill="#c4eda8"/>';
+  s += '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/><path class="march" d="' + d + '" fill="none" stroke="#e3f7d3" stroke-width="5" stroke-dasharray="10 4" stroke-linecap="round"/>';
+  pts.forEach(function (p) {
+    var big = p.i % 5 === 0, r = big ? 24 : 19, st = p.i <= n ? 'done' : p.i === n + 1 ? 'cur' : 'lock';
+    var base = st === 'done' ? '#46a302' : st === 'cur' ? '#e5a900' : '#cecece', top = st === 'done' ? '#58cc02' : st === 'cur' ? '#ffc800' : '#e5e5e5';
+    s += '<g class="node" onclick="tapNode(' + p.i + ')"><circle cx="' + p.x.toFixed(1) + '" cy="' + (p.y + 5) + '" r="' + r + '" fill="' + base + '"/><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y + '" r="' + r + '" fill="' + top + '">' + (st === 'cur' ? '<animate attributeName="r" values="' + r + ';' + (r + 3) + ';' + r + '" dur="1.3s" repeatCount="indefinite"/>' : '') + '</circle><ellipse cx="' + (p.x - r * 0.35).toFixed(1) + '" cy="' + (p.y - r * 0.45).toFixed(1) + '" rx="' + (r * 0.3).toFixed(1) + '" ry="' + (r * 0.18).toFixed(1) + '" fill="#fff" opacity="0.45"/><text x="' + p.x.toFixed(1) + '" y="' + (p.y + 5) + '" text-anchor="middle" font-size="14" font-weight="700" fill="' + (st === 'lock' ? '#afafaf' : '#fff') + '">' + (big && st !== 'cur' ? '★' : p.i) + '</text></g>';
+    var lab = st === 'done' ? D[p.i - 1].brand : st === 'cur' ? '下一单' : big ? '第 ' + p.i + ' 关' : '';
+    if (lab) {
+      if (lab.length > 8) lab = lab.slice(0, 8) + '…';
+      var w = lab.length * 12 + 16, left = p.x > 180, lx = left ? p.x - r - 10 - w : p.x + r + 10;
+      s += '<rect x="' + lx.toFixed(1) + '" y="' + (p.y - 11) + '" width="' + w + '" height="22" rx="11" fill="' + (st === 'lock' ? '#f0f0f0' : '#fff') + '"/><text x="' + (lx + w / 2).toFixed(1) + '" y="' + (p.y + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="' + (st === 'lock' ? '#afafaf' : st === 'cur' ? '#cd7900' : '#46a302') + '">' + esc(lab) + '</text>';
+    }
+    if (st === 'cur') s += '<g class="bob"><g transform="translate(' + (p.x - 28).toFixed(1) + ' ' + (p.y - 80) + ') scale(0.36)"><g transform="translate(80 85)">' + croc(SKO[wear] || SKO['default'], 'g') + '</g></g></g>';
+  });
+  s += '</svg>';
+  if (start > 1) s += '<div class="more">更早的 ' + (start - 1) + ' 关已经折叠起来了</div>';
+  return s;
+}
+after.home = function () {
+  talk(); clearInterval(H.timer); H.timer = setInterval(function () { if (V.view === 'home') talk(); else clearInterval(H.timer); }, 8000);
+  var node = document.querySelector('.map svg'); if (node && !H.scrolled) { H.scrolled = true; var curY = document.querySelector('.map').offsetTop; window.scrollTo(0, Math.max(0, curY + node.getBoundingClientRect().height - 900)); }
+};
+function talk() { var L = store.lines(), el = $('line'); if (!el) return; el.textContent = L[H.li % L.length]; el.className = 'bubble'; void el.offsetWidth; el.className = 'bubble pop'; H.li++; }
+function switchPersona() { var P = store.PERSONAS, st = store.get(); st.profile.persona = P[(P.indexOf(st.profile.persona) + 1) % P.length]; store.save(); H.li = 0; render(); moodSfx(); }
+function moodSfx() { var m = store.mood(); if (m === 'crazy') sfx.crazy(); else if (m === 'snark') sfx.snark(); else sfx.ding(); }
+function finish(id, idx) {
+  var ev = store.completeStep(id, idx); if (!ev) return; vib();
+  if (ev.finished || ev.levelUp || ev.unlocked.length) { render(); showEvent(ev); }
+  else { if (ev.late) sfx.ng(); else sfx.pass(); render(); var el = $('line'); if (el) el.textContent = ev.late ? '……行吧，原谅你了。下次别这样了（小声）' : '咔！这条过了！下一步：' + ev.next.s; }
+}
+function showEvent(ev) {
+  var sk = ev.unlocked && ev.unlocked.length ? ev.unlocked[0] : null;
+  if (ev.levelUp) sfx.levelup(); else sfx.pass();
+  if (sk) setTimeout(sfx.unlock, 750);
+  dialog({
+    img: '<div class="up">' + (ev.levelUp ? '升级啦' : '闯关成功') + '</div><div class="big">' + (ev.levelUp || '第 ' + ev.level + ' 关') + '</div><div style="width:170px;margin:0 auto" class="pop">' + crocSVG(sk ? sk.id : store.get().skins.wear, 'gentle', 170) + '</div>',
+    title: sk ? '解锁皮肤：' + sk.name : '', body: sk ? '' : (ev.late ? '虽然晚了点……行吧，原谅你了' : '咔！这条过了！'),
+    buttons: sk ? [{ text: '先放衣柜' }, { text: '马上换上', cls: 'pri', fn: function () { store.wearSkin(sk.id); render(); } }] : [{ text: '继续', cls: 'pri' }]
+  });
+}
+function tapNode(i) {
+  var D = store.doneOrders(), n = D.length;
+  if (i <= n) {
+    var o = D[i - 1];
+    dialog({
+      title: '第 ' + i + ' 关 · ' + esc(o.brand),
+      body: '<div class="muted">' + esc(o.cat || '未分类') + ' · ' + esc(o.form || '—') + ' · ' + esc(o.ch || '—') + ' · ' + o.pub + '</div><div class="stats"><div class="s1"><small>到手</small><b>' + store.money(store.net(o)) + '</b></div><div class="s2"><small>播放</small><b>' + (o.views ? o.views + 'w' : '待填') + '</b></div><div class="s3"><small>点赞</small><b>' + (o.likes ? o.likes + 'w' : '待填') + '</b></div></div>',
+      buttons: [{ text: '详情 / 补数据', fn: function () { go('order', { id: o.id }, true); } }, { text: '再次合作', cls: 'pri', fn: function () { again(o.id); } }]
+    });
+  } else {
+    var r = store.rankOf(i);
+    dialog({ title: '第 ' + i + ' 关', body: i === n + 1 ? '把待办做完，咔咔就带你爬上来。' : '还差 ' + (i - n) + ' 单。' + (r.name !== store.rankOf(n).name ? '到这里会升到「' + r.name + '」。' : '') });
+  }
+}
+function again(id) { var o = store.find(id); A.f = blankForm(); ['brand', 'cat', 'form', 'ch'].forEach(function (k) { A.f[k] = o[k] || ''; }); A.f.price = o.price ? String(o.price) : ''; A.f.reb = o.reb || 0; A.mode = 'manual'; A.hist = false; A.parsed = true; A.hint = '已带入「' + o.brand + '」，补上日期就行'; go('add'); }
+
+/* ===== 建单 ===== */
+function blankForm() { return { brand: '', cat: '', catOther: '', form: '', ch: '', price: '', reb: 0, rebOther: '', cost: '', pub: '', sDate: '', shDate: '', ex: 0, note: '', views: '', likes: '', paid: true }; }
+var A = { mode: 'paste', hist: false, text: '', f: blankForm(), parsed: false, allCats: false, err: '', perr: '', hint: '', thinking: false, si: 0 };
+function readForm() {
+  if (!$('fBrand')) return;
+  var f = A.f;
+  f.brand = $('fBrand').value; f.price = $('fPrice').value; f.cost = $('fCost').value; f.rebOther = $('fRebO').value; f.note = $('fNote').value;
+  if ($('fCatO')) f.catOther = $('fCatO').value;
+  if ($('fPub')) f.pub = $('fPub').value;
+  if ($('fS')) { f.sDate = $('fS').value; f.shDate = $('fSh').value; }
+  if ($('fV')) { f.views = $('fV').value; f.likes = $('fL').value; }
+  if ($('pasteT')) A.text = $('pasteT').value;
+}
+function vAdd() {
+  var p = store.get().profile, mine = (p.cats && p.cats.length) ? p.cats : store.CATS.slice(0, 6), rest = store.CATS.filter(function (c) { return mine.indexOf(c) < 0; });
+  var f = A.f, h = '<div class="wrap"><div class="tabs">' + [['paste', '📋 粘贴识别'], ['manual', '✏️ 手动填'], ['hist', '🕘 补历史单']].map(function (t) { var on = t[0] === 'hist' ? A.hist : (!A.hist && A.mode === t[0]); return '<div class="t' + (on ? ' on' : '') + '" onclick="setMode(\'' + t[0] + '\')">' + t[1] + '</div>'; }).join('') + '</div>';
+  if (A.mode === 'paste' && !A.hist) h += '<div class="card"><div class="h">粘贴提报单、聊天记录，咔咔帮你填</div><textarea class="textarea" id="pasteT" placeholder="把提报单或品牌发来的消息粘贴到这里">' + esc(A.text) + '</textarea><div class="err">' + A.perr + '</div><div class="flex"><button class="btn grow" onclick="addDemo()">填入示例</button><button class="btn pri grow" style="margin-left:8px" onclick="addParse()">' + (A.thinking ? '咔咔思考中…' : '咔咔识别') + '</button></div><div class="muted" style="margin-top:8px">' + (AIOK ? 'AI 识别已开启，第一次用会请你同意。' : '现在用简单规则识别。') + '</div></div>';
+  if (A.hist) h += '<div class="card tip">补以前已经发布的单子，补一单就往上爬一关。</div>';
+  if (A.parsed || A.mode === 'manual' || A.hist) {
+    var cat = f.cat === '其他' ? f.catOther.trim() : f.cat, conflict = cat && !A.hist ? store.exclusiveConflict(cat) : null;
+    var reb = f.rebOther !== '' ? (+f.rebOther || 0) : f.reb, price = +f.price || 0;
+    h += '<div class="card">' + (A.hint ? '<div class="hint">' + A.hint + '</div>' : '') + (conflict ? '<div class="warn">⚠️ 你接的「' + esc(conflict.brand) + '」同品类排他期到 ' + conflict.end + '，这单可能违约，确定要接吗？</div>' : '');
+    h += '<div class="label">品牌</div><input class="input" id="fBrand" value="' + esc(f.brand) + '" placeholder="品牌名">';
+    h += '<div class="label">品类</div><div>' + mine.map(function (c) { return chip('cat', c, f.cat === c); }).join('') + (A.allCats ? rest.map(function (c) { return chip('cat', c, f.cat === c); }).join('') : '') + chip('cat', '其他', f.cat === '其他') + '<span class="chip more" onclick="readForm();A.allCats=!A.allCats;render()">' + (A.allCats ? '收起' : '更多品类…') + '</span></div>';
+    if (f.cat === '其他') h += '<input class="input" id="fCatO" value="' + esc(f.catOther) + '" placeholder="比如：漫展宣传、新店开业">';
+    h += '<div class="label">渠道</div><div>' + store.CHANNELS.map(function (c) { return chip('ch', c, f.ch === c); }).join('') + '</div><div class="label">形式</div><div>' + store.FORMS.map(function (c) { return chip('form', c, f.form === c); }).join('') + '</div>';
+    h += '<div class="two"><div><div class="label">报价（元）</div><input class="input" id="fPrice" inputmode="decimal" value="' + esc(f.price) + '" placeholder="12000" oninput="addCalc()"></div><div><div class="label">制作成本（元）</div><input class="input" id="fCost" inputmode="decimal" value="' + esc(f.cost) + '" placeholder="道具、场地" oninput="addCalc()"></div></div>';
+    h += '<div class="label">返点</div><div class="flex wrapf">' + [0, 10, 15, 20].map(function (v) { return '<span class="chip' + (f.reb === v && f.rebOther === '' ? ' on' : '') + '" onclick="readForm();A.f.reb=' + v + ';A.f.rebOther=\'\';render()">' + (v ? v + '%' : '无') + '</span>'; }).join('') + '<input class="input small" id="fRebO" inputmode="numeric" placeholder="其他%" value="' + esc(f.rebOther) + '" oninput="addCalc()"></div><div class="net" id="netT">' + (price ? '预计到手 ' + store.money(price * (1 - reb / 100) - (+f.cost || 0)) : '') + '</div>';
+    h += '<div class="label">发布日期</div><input class="input" type="date" id="fPub" value="' + f.pub + '" onchange="readForm();if(A.f.pub){A.f.sDate=store.addDays(A.f.pub,-6);A.f.shDate=store.addDays(A.f.pub,-3);}render()">';
+    if (!A.hist && f.pub) {
+      h += '<div class="label">自动倒推的截止日（可改）</div><div class="two"><div><small class="muted">交脚本</small><input class="input" type="date" id="fS" value="' + f.sDate + '"></div><div><small class="muted">拍摄</small><input class="input" type="date" id="fSh" value="' + f.shDate + '"></div></div>';
+      h += '<div class="label">竞品排他期</div><div>' + [0, 7, 15, 30, 60].map(function (v) { return '<span class="chip' + (f.ex === v ? ' on' : '') + '" onclick="readForm();A.f.ex=' + v + ';render()">' + (v ? v + ' 天' : '没有') + '</span>'; }).join('') + '</div>';
+    }
+    if (A.hist) h += '<div class="two"><div><div class="label">播放（万）</div><input class="input" id="fV" inputmode="decimal" value="' + esc(f.views) + '"></div><div><div class="label">点赞（万）</div><input class="input" id="fL" inputmode="decimal" value="' + esc(f.likes) + '"></div></div><div class="flex paid" onclick="readForm();A.f.paid=!A.f.paid;render()"><span class="box' + (f.paid ? ' on' : '') + '">' + (f.paid ? '✓' : '') + '</span>已经回款</div>';
+    h += '<div class="label">备注（可不填）</div><input class="input" id="fNote" value="' + esc(f.note) + '" placeholder="比如：对接人小王，改稿比较多"><div class="err">' + A.err + '</div><button class="btn pri full" onclick="addSave()">' + (A.hist ? '补上这一单' : '确认建单') + '</button></div>';
+  }
+  return h + '</div>';
+}
+function chip(k, v, on) { return '<span class="chip' + (on ? ' on' : '') + '" onclick="readForm();A.f.' + k + '=(A.f.' + k + '===\'' + v + '\'?\'\':\'' + v + '\');A.err=\'\';render()">' + v + '</span>'; }
+function setMode(m) { readForm(); A.hist = m === 'hist'; A.mode = m === 'hist' ? 'manual' : m; A.err = ''; if (m !== 'paste') A.parsed = true; render(); }
+function addCalc() { var f = A.f; readForm(); var reb = f.rebOther !== '' ? (+f.rebOther || 0) : f.reb, price = +f.price || 0; $('netT').textContent = price ? '预计到手 ' + store.money(price * (1 - reb / 100) - (+f.cost || 0)) : ''; }
+function addDemo() {
+  var d1 = store.addDays(store.today(), 14), d2 = store.addDays(store.today(), 17);
+  var S2 = ['【提报单】品牌：甜橙精华 新品精华液\n合作形式：口播 星图\n报价：12000元\n返点：20%给媒介小王\n发布时间：' + (+d1.slice(5, 7)) + '月' + (+d1.slice(8)) + '日\n排他30天', '茶语奶茶冬季新品想约一条，水下合作，剧情向，预算8k，媒介那边要15个点，' + store.md(d2) + '发，别的奶茶品牌一个月内先别接哈'];
+  $('pasteT').value = S2[A.si++ % 2]; A.perr = '';
+}
+async function addParse() {
+  var t = $('pasteT').value.trim(); A.text = t;
+  if (!t) { A.perr = '先粘贴一段提报单或聊天记录，或者点“填入示例”'; return render(); }
+  if (A.thinking) return;
+  A.thinking = true; A.perr = ''; render();
+  var res = await ai.parseOrder(t);
+  A.thinking = false;
+  var r = res.r, f = blankForm();
+  f.brand = r.brand || ''; f.cat = r.cat || ''; f.form = r.form || ''; f.ch = r.ch || ''; f.price = r.price ? String(r.price) : ''; f.reb = r.reb || 0; f.ex = r.ex || 0; f.note = r.note || '';
+  if ([0, 10, 15, 20].indexOf(f.reb) < 0) f.rebOther = String(f.reb);
+  if (r.pub) { f.pub = r.pub; f.sDate = store.addDays(r.pub, -6); f.shDate = store.addDays(r.pub, -3); }
+  var miss = []; if (!f.brand) miss.push('品牌'); if (!f.cat) miss.push('品类'); if (!f.pub) miss.push('发布日期');
+  var who = res.by === 'ai' ? 'AI 咔咔' : '咔咔（简单规则）';
+  sfx.ding(); A.f = f; A.parsed = true; A.err = ''; A.hint = miss.length ? who + '没认出：' + miss.join('、') + '，帮我点一下 👇' : who + '都认出来了，核对一下就能建单！';
+  render();
+}
+function addSave() {
+  readForm();
+  var f = A.f, hist = A.hist, brand = f.brand.trim(), cat = f.cat === '其他' ? f.catOther.trim() : f.cat;
+  function e(t) { A.err = t; sfx.err(); render(); }
+  if (!brand) return e('还差品牌名');
+  if (!cat) return e(f.cat === '其他' ? '“其他”里写一下是什么品类' : '点一下品类');
+  if (!f.pub) return e('选一下发布日期');
+  if (f.price && !/^\d+(\.\d+)?$/.test(f.price)) return e('报价填数字就行');
+  if (f.rebOther && !/^\d+$/.test(f.rebOther)) return e('返点填整数，比如 25');
+  if (f.cost && !/^\d+(\.\d+)?$/.test(f.cost)) return e('制作成本填数字');
+  if (!hist && (f.sDate > f.shDate || f.shDate > f.pub)) return e('日期顺序不对：交脚本 → 拍摄 → 发布');
+  var reb = f.rebOther !== '' ? +f.rebOther : f.reb;
+  var steps = hist ? store.makeSteps(f.pub, true) : [{ s: '交脚本', d: f.sDate, ok: false }, { s: '拍摄', d: f.shDate, ok: false }, { s: '发布视频', d: f.pub, ok: false }];
+  var before = store.rankOf(store.doneOrders().length).name;
+  var res = store.addOrder({ brand: brand, cat: cat, form: f.form, ch: f.ch, price: +f.price || 0, reb: reb, cost: +f.cost || 0, pub: f.pub, ex: +f.ex || 0, note: f.note, paid: hist ? f.paid : false, rp: hist ? f.paid : false, views: hist ? f.views : '', likes: hist ? f.likes : '', steps: steps });
+  var n = store.doneOrders().length, aft = store.rankOf(n).name;
+  A.f = blankForm(); A.text = ''; A.parsed = false; A.err = ''; A.hint = '';
+  go('home');
+  if (!hist) sfx.ka();
+  if (hist) showEvent({ finished: true, level: n, levelUp: aft !== before ? aft : '', unlocked: res.unlocked });
+  else toast('建好啦，咔咔帮你盯着');
+}
+
+/* ===== 单子详情 ===== */
+function vOrder() {
+  var o = store.find(V.p.id); if (!o) return '<div class="empty">这一单找不到了</div>';
+  var done = store.isDone(o), h = '<div class="wrap"><div class="card"><div class="row"><div class="title">' + esc(o.brand) + '</div><span class="tag ' + (done ? 't-green' : 't-yellow') + '">' + (done ? '已完成' : '进行中') + '</span></div><div class="tags"><select class="tag t-blue sel" onchange="setCat(this.value)">' + store.CATS.concat(store.CATS.indexOf(o.cat) < 0 && o.cat ? [o.cat] : []).map(function (c) { return '<option' + (c === o.cat ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' + (o.form ? '<span class="tag t-purple">' + esc(o.form) + '</span>' : '') + (o.ch ? '<span class="tag t-gray">' + esc(o.ch) + '</span>' : '') + (o.ex ? '<span class="tag t-red">排他 ' + o.ex + ' 天</span>' : '') + '</div>' + (o.note ? '<div class="muted" style="margin-top:6px">' + esc(o.note) + '</div>' : '') + '</div>';
+  h += '<div class="card"><div class="h">进度（点方框完成，点日期修改）</div>' + o.steps.map(function (s, i) {
+    var n = store.daysFromToday(s.d), lab = s.ok ? '已完成' : n < 0 ? '逾期 ' + (-n) + ' 天' : n === 0 ? '今天' : n + ' 天后', cls = s.ok ? 't-gray' : n < 0 ? 't-red' : n <= 2 ? 't-yellow' : 't-green';
+    return '<div class="step"><span class="box big' + (s.ok ? ' on' : '') + '" onclick="toggleStep(' + i + ')">' + (s.ok ? '✓' : '') + '</span><div class="grow"><b class="' + (s.ok ? 'dim' : '') + '">' + s.s + '</b><br><input type="date" class="dinput" value="' + s.d + '" onchange="changeDate(' + i + ',this.value)"></div><span class="tag ' + cls + '">' + lab + '</span>' + (s.ok ? '' : '<button class="btn sm" style="margin-left:6px" onclick="addCal(' + i + ')">📅</button>') + '</div>';
+  }).join('') + '<button class="btn blue full" style="margin-top:12px" onclick="go(\'check\',{id:\'' + o.id + '\'},true)">✅ 交付前自查</button></div>';
+  h += '<div class="card"><div class="h">钱</div><div class="row line"><span>报价</span><b>' + store.money(o.price) + '</b></div><div class="row line"><span>返点 ' + (o.reb || 0) + '%</span><b>- ' + store.money((o.price || 0) * (o.reb || 0) / 100) + '</b></div><div class="row line"><span>制作成本</span><b>- ' + store.money(o.cost) + '</b></div><div class="row line"><b>到手</b><b class="green">' + store.money(store.net(o)) + '</b></div><div class="flex wrapf" style="margin-top:10px"><button class="btn sm' + (o.paid ? ' pri' : '') + '" onclick="togglePaid(\'' + o.id + '\')">' + (o.paid ? '✓ 已回款' : '标记已回款') + '</button>' + (o.reb ? '<button class="btn sm" style="margin-left:6px;color:' + (o.rp ? '#46a302' : '#ea2b2b') + '" onclick="toggleRp()">返点' + (o.rp ? '已付' : '未付') + '</button>' : '') + (done && !o.paid ? '<button class="btn sm" style="margin-left:6px" onclick="dun()">复制催款话术</button>' : '') + '</div></div>';
+  h += '<div class="card"><div class="h">修改信息 / 补数据</div><div class="two"><div><div class="label">报价</div><input class="input" id="eP" inputmode="decimal" value="' + (o.price || '') + '"></div><div><div class="label">返点 %</div><input class="input" id="eR" inputmode="numeric" value="' + (o.reb || 0) + '"></div></div><div class="two"><div><div class="label">制作成本</div><input class="input" id="eC" inputmode="decimal" value="' + (o.cost || '') + '"></div><div><div class="label">播放（万）</div><input class="input" id="eV" inputmode="decimal" value="' + esc(o.views || '') + '"></div></div><div class="two"><div><div class="label">点赞（万）</div><input class="input" id="eL" inputmode="decimal" value="' + esc(o.likes || '') + '"></div><div></div></div><div class="label">备注</div><input class="input" id="eN" value="' + esc(o.note || '') + '"><div class="err" id="eErr"></div><button class="btn pri full" onclick="saveEdit()">保存</button></div>';
+  h += '<div class="flex"><button class="btn grow" onclick="again(\'' + o.id + '\')">再次合作</button><button class="btn red grow" style="margin-left:8px" onclick="delOrder()">删除</button></div></div>';
+  return h;
+}
+function setCat(v) { var o = store.find(V.p.id); o.cat = v; store.refreshSkins(); store.save(); render(); }
+function toggleStep(i) {
+  var o = store.find(V.p.id);
+  if (o.steps[i].ok) return dialog({ title: '撤销这一步？', body: '「' + o.steps[i].s + '」会变回没完成', buttons: [{ text: '算了' }, { text: '撤销', cls: 'red', fn: function () { store.undoStep(o.id, i); render(); } }] });
+  var ev = store.completeStep(o.id, i); vib();
+  if (ev && (ev.finished || ev.levelUp || ev.unlocked.length)) { go('home'); showEvent(ev); return; }
+  if (ev && ev.late) sfx.ng(); else sfx.pass();
+  toast(ev && ev.late ? '行吧，原谅你了' : '咔！这条过了！'); render();
+}
+function changeDate(i, v) { if (!v) return; var o = store.find(V.p.id); o.steps[i].d = v; if (o.steps[i].s === '发布视频') o.pub = v; store.save(); render(); toast('日期改好了'); }
+async function addCal(i) {
+  var o = store.find(V.p.id), s = o.steps[i], d = s.d.replace(/-/g, '');
+  var ics = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//kaka//CN\r\nBEGIN:VEVENT\r\nUID:' + o.id + '-' + i + '@kaka\r\nDTSTAMP:' + d + 'T020000Z\r\nDTSTART;VALUE=DATE:' + d + '\r\nSUMMARY:咔咔提醒：「' + o.brand + '」' + s.s + '\r\nDESCRIPTION:截止日 ' + s.d + '，来自咔咔商单\r\nBEGIN:VALARM\r\nTRIGGER:-PT15H\r\nACTION:DISPLAY\r\nDESCRIPTION:明天要' + s.s + '\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+  try {
+    var name='咔咔提醒-'+o.brand+'-'+s.s+'.ics';
+    if (window.claude && typeof claude.use==='function') {
+      var dl=await claude.use('downloads'); if(dl){await dl.save({filename:name,data:ics});toast('日历提醒文件已下载');return;}
+    }
+    nativeDownload(name,ics,'text/calendar;charset=utf-8');toast('日历文件已下载，请打开并添加到系统日历');
+  } catch(e){toast('下载失败，可以复制截止日期手动添加提醒');}
+}
+function togglePaid(id) { var o = store.find(id); o.paid = !o.paid; if (o.paid) sfx.coin(); store.refreshSkins(); store.save(); render(); if (o.paid && o.reb && !o.rp) dialog({ title: '钱到了！', body: '记得给媒介返点 ' + store.money(o.price * o.reb / 100) }); }
+function toggleRp() { var o = store.find(V.p.id); o.rp = !o.rp; store.save(); render(); }
+function copyText(t, ok) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { toast(ok); }, function () { showCopy(t); }); else showCopy(t); }
+function showCopy(t) { dialog({ title: '长按下面的文字复制', body: '<textarea class="textarea" readonly>' + esc(t) + '</textarea>' }); }
+function nativeDownload(name,contents,type){var b=new Blob([contents],{type:type}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},1000);}
+
+function dun() { var o = store.find(V.p.id); copyText('您好～「' + o.brand + '」的视频已经在 ' + store.md(o.pub) + ' 发布啦，数据也挺不错的。麻烦方便的时候帮忙安排一下结款，辛苦啦！', '催款话术已复制'); }
+function saveEdit() {
+  var vals = { price: $('eP').value.trim(), reb: $('eR').value.trim(), cost: $('eC').value.trim(), views: $('eV').value.trim(), likes: $('eL').value.trim() };
+  for (var k in vals) if (vals[k] && !/^\d+(\.\d+)?$/.test(vals[k])) { $('eErr').textContent = '数字格式不对，检查一下'; return; }
+  var o = store.find(V.p.id); o.price = +vals.price || 0; o.reb = Math.round(+vals.reb || 0); o.cost = +vals.cost || 0; o.views = vals.views; o.likes = vals.likes; o.note = $('eN').value;
+  store.save(); render(); toast('保存好了');
+}
+function delOrder() { dialog({ title: '删除这一单？', body: '删了就找不回来了', buttons: [{ text: '算了' }, { text: '删除', cls: 'red', fn: function () { store.removeOrder(V.p.id); back(); } }] }); }
+
+/* ===== 日历 ===== */
+var C = { y: 0, m: 0, sel: '' };
+function vCal() {
+  if (!C.y) { var t = new Date(); C.y = t.getFullYear(); C.m = t.getMonth(); C.sel = store.today(); }
+  var first = new Date(C.y, C.m, 1), off = (first.getDay() + 6) % 7, nd = new Date(C.y, C.m + 1, 0).getDate(), st = store.get(), ev = {}, td = store.today();
+  st.orders.forEach(function (o) { o.steps.forEach(function (s) { (ev[s.d] = ev[s.d] || []).push({ id: o.id, brand: o.brand, s: s.s, ok: s.ok }); }); });
+  var exs = st.orders.filter(function (o) { return o.ex > 0; }).map(function (o) { return { from: o.pub, to: store.addDays(o.pub, o.ex), o: o }; });
+  var h = '<div class="wrap"><div class="card"><div class="row"><button class="btn sm" onclick="calMove(-1)">‹</button><div class="title">' + C.y + ' 年 ' + (C.m + 1) + ' 月</div><button class="btn sm" onclick="calMove(1)">›</button></div><div class="legend"><span class="tag t-yellow">排他期</span> <span style="color:#58cc02">●</span>待办 <span style="color:#ff4b4b">●</span>逾期 <span style="color:#cecece">●</span>已完成</div><div class="cal wk">' + '一二三四五六日'.split('').map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div><div class="cal">';
+  for (var k = 0; k < off; k++) h += '<span></span>';
+  for (var d = 1; d <= nd; d++) {
+    var ds = C.y + '-' + store.pad(C.m + 1) + '-' + store.pad(d), e = ev[ds] || [], ex = exs.some(function (x) { return ds >= x.from && ds <= x.to; });
+    h += '<div class="cd' + (ds === C.sel ? ' sel' : ex ? ' ex' : '') + (ds === td ? ' td' : '') + '" onclick="C.sel=\'' + ds + '\';render()">' + d + '<div class="dots">' + e.map(function (x) { return '<span style="color:' + (x.ok ? '#cecece' : ds < td ? '#ff4b4b' : '#58cc02') + '">●</span>'; }).join('') + '</div></div>';
+  }
+  h += '</div></div><div class="h">' + C.sel + ' 的安排</div><div class="card" style="padding:4px 14px">' + ((ev[C.sel] || []).map(function (x) { return '<div class="row it" onclick="go(\'order\',{id:\'' + x.id + '\'},true)"><b>' + esc(x.brand) + ' · ' + x.s + '</b><span class="tag ' + (x.ok ? 't-gray' : 't-green') + '">' + (x.ok ? '已完成' : '待办') + ' ›</span></div>'; }).join('') || '<div class="empty">这天没有安排，可以接单～</div>') + '</div>';
+  h += exs.filter(function (x) { return td <= x.to; }).map(function (x) { return '<div class="exw">⚠️ 「' + esc(x.o.brand) + '」' + esc(x.o.cat) + '排他期 ' + store.md(x.from) + '–' + store.md(x.to) + '，期间别接同类品牌</div>'; }).join('');
+  return h + '</div>';
+}
+function calMove(n) { C.m += n; if (C.m < 0) { C.m = 11; C.y--; } if (C.m > 11) { C.m = 0; C.y++; } render(); }
+
+/* ===== 账本 ===== */
+var B = { f: 'all' };
+function vBook() {
+  var st = store.get(), O = st.orders, y = store.today().slice(0, 4), mo = store.today().slice(0, 7);
+  var yearNet = O.filter(function (o) { return o.paid && (o.doneAt || o.pub).slice(0, 4) === y; }).reduce(function (a, o) { return a + store.net(o); }, 0);
+  var monthNet = O.filter(function (o) { return o.paid && (o.doneAt || o.pub).slice(0, 7) === mo; }).reduce(function (a, o) { return a + store.net(o); }, 0);
+  var wait = O.filter(function (o) { return store.isDone(o) && !o.paid; }).reduce(function (a, o) { return a + (+o.price || 0); }, 0);
+  var reb = O.filter(function (o) { return o.paid && o.reb && !o.rp; }).reduce(function (a, o) { return a + o.price * o.reb / 100; }, 0);
+  var list = O.slice().sort(function (a, b) { return (b.pub || '') < (a.pub || '') ? -1 : 1; });
+  if (B.f === 'wait') list = list.filter(function (o) { return store.isDone(o) && !o.paid; });
+  if (B.f === 'reb') list = list.filter(function (o) { return o.reb && !o.rp; });
+  if (B.f === 'doing') list = list.filter(function (o) { return !store.isDone(o); });
+  var goal = st.goal || 0, pct = goal ? Math.min(100, Math.round(monthNet / goal * 100)) : 0;
+  var h = '<div class="wrap"><div class="two"><div class="m m1"><small>今年已到手</small><b>' + store.money(yearNet) + '</b></div><div class="m m2"><small>待回款</small><b>' + store.money(wait) + '</b></div></div>' + (reb ? '<div class="rebw">💸 待付返点 ' + store.money(reb) + '</div>' : '');
+  h += '<div class="card" style="margin-top:10px" onclick="setGoal()"><div class="row"><b>本月目标</b><span class="muted">' + (goal ? '点一下改' : '点一下设置') + '</span></div>' + (goal ? '<div class="bar"><div style="width:' + pct + '%"></div></div><div class="muted">本月已到手 ' + store.money(monthNet) + ' / ' + store.money(goal) + '（' + pct + '%）</div>' : '<div class="muted">设个目标，咔咔帮你盯着进度</div>') + '</div>';
+  h += '<div>' + [['all', '全部 ' + O.length], ['doing', '进行中'], ['wait', '待回款'], ['reb', '返点未付']].map(function (x) { return '<span class="chip' + (B.f === x[0] ? ' on' : '') + '" onclick="B.f=\'' + x[0] + '\';render()">' + x[1] + '</span>'; }).join('') + '</div><div class="muted" style="margin-bottom:6px">到手 = 报价 − 返点 − 制作成本</div><div class="card" style="padding:4px 14px">';
+  h += list.length ? list.map(function (o) { var d = store.isDone(o); return '<div class="it"><div class="row" onclick="go(\'order\',{id:\'' + o.id + '\'},true)"><b>' + esc(o.brand) + ' <span class="muted">' + store.md(o.pub) + '</span></b><b>' + store.money(o.price) + ' → <span class="green">' + store.money(store.net(o)) + '</span></b></div><div class="flex" style="margin-top:6px">' + (d ? '<button class="btn sm' + (o.paid ? ' pri' : '') + '" onclick="togglePaid(\'' + o.id + '\')">' + (o.paid ? '✓ 已回款' : '标记已回款') + '</button>' : '<span class="tag t-gray">未发布</span>') + (o.reb ? '<span class="tag ' + (o.rp ? 't-green' : 't-red') + '" style="margin-left:6px">返点 ' + o.reb + '% ' + (o.rp ? '已付' : '未付') + '</span>' : '') + '</div></div>'; }).join('') : '<div class="empty">这里还没有单子</div>';
+  return h + '</div></div>';
+}
+function setGoal() { var st = store.get(); dialog({ title: '这个月想赚多少？', input: st.goal ? String(st.goal) : '', placeholder: '比如 30000', numeric: true, buttons: [{ text: '取消' }, { text: '保存', cls: 'pri', fn: function (v) { v = (v || '').replace(/[^\d]/g, ''); if (!v) return dlgErr('填个数字就行'); st.goal = +v; store.save(); render(); } }] }); }
+
+/* ===== 我的 ===== */
+function vMe() {
+  var st = store.get(), n = store.doneOrders().length, r = store.rankOf(n), ach = store.achievements().filter(function (a) { return a.ok; }).length;
+  var h = '<div class="wrap"><div class="card prof" onclick="editMe()"><div style="width:96px">' + crocSVG(st.skins.wear, 'gentle', 96) + '</div><div class="grow"><div class="title">' + esc(st.profile.nick) + '</div><div class="muted">' + store.wan(st.profile.fans) + ' 粉丝 · ' + r.name + ' · 已闯 ' + n + ' 关</div><div class="muted">再完成 ' + (r.next - n) + ' 单升到「' + r.nextName + '」</div></div><span class="muted">编辑 ›</span></div><div class="g2">';
+  var T = [['marketAdmin', '#0b3d2e', '💼', 'MCN商务后台', '演示报价与跟进'], ['market', '#58cc02', '🎯', '接单广场', '找商单 · 自主报价'], ['card', '#0b3d2e', '📇', '博主名片', '发给品牌方'], ['skins', '#ce82ff', '👕', '皮肤库', '已收集 ' + st.skins.owned.length + '/' + store.SKINS.length], ['cups', '#ffc800', '🏆', '奖杯柜', '已解锁 ' + ach + ' 个'], ['persona', '#1cb0f6', '😏', '咔咔性格', '现在：' + st.profile.persona], ['check', '#58cc02', '✅', '交付前自查', '查 brief 和禁用词'], ['export', '#2b9a66', '📊', '导出表格', '下载 Excel 能打开的文件'], ['sound', '#ffc800', '🔊', '音效', soundOn() ? '已打开，点一下关' : '已关闭，点一下开'], ['replay', '#ff9600', '🎬', '重看新手引导', '数据不会丢'], ['clear', '#ff4b4b', '🗑️', '清空数据', '谨慎操作']];
+  h += T.map(function (t) { return '<div class="tile"' + (t[0] === 'sound' ? ' data-nosfx' : '') + ' onclick="meTap(\'' + t[0] + '\')"><div class="ic" style="background:' + t[1] + '">' + t[2] + '</div>' + t[3] + '<div class="muted">' + t[4] + '</div></div>'; }).join('');
+  return h + '</div><div class="muted center">咔咔商单 · 网页版 · ' + (dbRef ? '数据保存在你的 Claude 账号里，换设备也在' : '数据暂存在这个浏览器里') + '</div></div>';
+}
+function meTap(k) {
+  if (k === 'market' || k === 'marketAdmin' || k === 'card' || k === 'skins' || k === 'cups' || k === 'check') return go(k, {}, true);
+  if (k === 'persona') return dialog({ title: '咔咔的性格', body: PERS.map(function (p) { return '<div class="opt" onclick="var st=store.get();st.profile.persona=\'' + p[0] + '\';store.save();closeDialog();render();toast(\'咔咔现在是「' + p[0] + '」\')"><div style="width:48px">' + crocSVG(store.get().skins.wear, p[2], 48) + '</div><div><b>' + p[0] + '</b><div class="muted">' + p[1] + '</div></div></div>'; }).join(''), buttons: [{ text: '关闭' }] });
+  if (k === 'export') return exportCsv();
+  if (k === 'sound') return toggleSound();
+  if (k === 'replay') { var st = store.get(); st.profile.onboarded = false; store.save(); OB.step = 0; OB.nick = st.profile.nick; OB.fans = String(st.profile.fans || ''); OB.cats = (st.profile.cats || []).slice(); return go('onboard'); }
+  if (k === 'clear') return dialog({ title: '清空全部数据？', body: '所有单子、等级、皮肤都会删掉，找不回来', buttons: [{ text: '算了' }, { text: '清空', cls: 'red', fn: function () { store.reset(); OB = { step: 0, nick: '', fans: '', cats: [], persona: '自动', hist: '', histCat: '', err: '' }; go('onboard'); } }] });
+}
+function editMe() {
+  var st = store.get();
+  dialog({ title: '改昵称', input: st.profile.nick, buttons: [{ text: '取消' }, { text: '下一步', cls: 'pri', fn: function (v) { v = (v || '').trim(); if (!v) return dlgErr('昵称不能为空'); st.profile.nick = v; store.save(); setTimeout(function () {
+    dialog({ title: '改粉丝数', input: String(st.profile.fans || ''), numeric: true, buttons: [{ text: '取消' }, { text: '保存', cls: 'pri', fn: function (f) { f = (f || '').replace(/[^\d]/g, ''); if (!f) return dlgErr('填数字就行'); st.profile.fans = +f; store.save(); render(); } }] });
+  }, 50); } }] });
+}
+async function exportCsv() {
+  if (!store.get().orders.length) return toast('还没有单子可以导出');
+  var csv='\ufeff'+store.csv(), name='咔咔商单-'+store.today()+'.csv';
+  try {
+    if (window.claude && typeof claude.use==='function') {
+      var dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:csv});toast('导出成功');return;}
+    }
+    nativeDownload(name,csv,'text/csv;charset=utf-8');toast('CSV已下载');
+  } catch(e){copyText(store.csv(),'已复制，可粘贴到表格软件');}
+}
+
+/* ===== 皮肤库 ===== */
+var SK = { tab: 'rank', sel: '' };
+function vSkins() {
+  var st = store.get(), TABS = [['rank', '段位'], ['cat', '品类'], ['fest', '节日限定'], ['ach', '成就']];
+  var all = store.SKINS.map(function (sk) { var s = store.skinStatus(sk), hid = sk.hidden && !s.owned; return { id: sk.id, type: sk.type === 'base' ? 'rank' : sk.type, name: hid ? '？？？' : sk.name, cond: hid ? '完成某个隐藏成就才会现身…' : sk.cond, owned: s.owned, claim: !!s.claim, gone: !!s.gone, progress: s.progress || '', wear: st.skins.wear === sk.id }; });
+  var list = all.filter(function (x) { return x.type === SK.tab; }), cur = list.filter(function (x) { return x.id === SK.sel; })[0] || list.filter(function (x) { return x.wear; })[0] || list[0];
+  var h = '<div class="wrap"><div class="card prof"><div class="bob" style="width:110px">' + crocSVG(st.skins.wear, 'gentle', 110) + '</div><div class="grow"><div class="muted">正在穿</div><div class="title">' + esc((store.SKINS.filter(function (x) { return x.id === st.skins.wear; })[0] || {}).name) + '</div><div class="muted">已收集 ' + st.skins.owned.length + ' / ' + store.SKINS.length + '</div></div></div><div>';
+  h += TABS.map(function (t) { var L = all.filter(function (x) { return x.type === t[0]; }); return '<span class="chip' + (SK.tab === t[0] ? ' on' : '') + '" onclick="SK.tab=\'' + t[0] + '\';SK.sel=\'\';render()">' + t[1] + ' ' + L.filter(function (x) { return x.owned; }).length + '/' + L.length + '</span>'; }).join('') + '</div><div class="g3">';
+  h += list.map(function (x) { return '<div class="sk' + (cur && x.id === cur.id ? ' sel' : '') + (x.wear ? ' wear' : '') + '" onclick="SK.sel=\'' + x.id + '\';render()">' + (x.wear ? '<i class="bd g">穿着</i>' : '') + (!x.owned && x.claim ? '<i class="bd r">可领</i>' : '') + crocSVG(x.id, 'gentle', 110, !x.owned) + '<div class="' + (x.owned ? '' : 'lockt') + '">' + x.name + '</div></div>'; }).join('') + '</div>';
+  if (cur) {
+    var act = cur.owned ? (cur.wear ? '<span class="tag t-green">正在穿</span>' : '<button class="btn sm pri" onclick="store.wearSkin(\'' + cur.id + '\');sfx.unlock();vib();toast(\'换上啦，好看吧！\');render()">换上</button>') : cur.claim ? '<button class="btn sm red" onclick="store.claimSkin(\'' + cur.id + '\');sfx.unlock();vib();toast(\'咔！领到了\');render()">免费领取</button>' : cur.gone ? '<span class="muted">不在活动时间，到时候再来领</span>' : '<span class="muted" style="color:#cd7900">继续接单就能解锁</span>';
+    h += '<div class="card prof pop"><div style="width:100px">' + crocSVG(cur.id, 'gentle', 100, !cur.owned) + '</div><div class="grow"><b>' + cur.name + '</b><div class="muted">' + (cur.owned ? '已解锁 · ' : '🔒 ') + cur.cond + '</div>' + (!cur.owned && cur.progress ? '<div class="muted">' + cur.progress + '</div>' : '') + '<div style="margin-top:8px">' + act + '</div></div></div>';
+  }
+  return h + '</div>';
+}
+
+/* ===== 奖杯柜 ===== */
+function vCups() {
+  var A2 = store.achievements(), got = A2.filter(function (a) { return a.ok; }).length;
+  return '<div class="wrap"><div class="card center"><div class="title">🏆 已解锁 ' + got + ' / ' + A2.length + '</div><div class="muted">完成单子、准时交付、按时回款都能解锁</div></div>' + A2.map(function (a) {
+    var nm = a.hidden && !a.ok ? '？？？' : a.name, ds = a.hidden && !a.ok ? '隐藏成就，自己探索吧' : a.desc;
+    return '<div class="card cup"><div class="cic' + (a.ok ? ' on' : '') + '">' + (a.ok ? '🏆' : '🔒') + '</div><div class="grow"><div class="row"><b class="' + (a.ok ? '' : 'lockt') + '">' + nm + '</b><span class="tag ' + (a.ok ? 't-green' : 't-gray') + '">' + (a.ok ? '已解锁' : a.cur + '/' + a.need) + '</span></div><div class="muted">' + ds + '</div><div class="bar"><div class="' + (a.ok ? 'gold' : '') + '" style="width:' + a.pct + '%"></div></div></div></div>';
+  }).join('') + '</div>';
+}
+
+/* ===== 博主名片 ===== */
+function vCard() {
+  var st = store.get(), D = store.doneOrders();
+  if (!st.cardShow) st.cardShow = { field: true, works: true, brand: true, price: true, cal: true };
+  var sh = st.cardShow, withV = D.filter(function (o) { return +o.views > 0; });
+  var avgV = withV.length ? withV.reduce(function (a, o) { return a + +o.views; }, 0) / withV.length : 0;
+  var withL = withV.filter(function (o) { return +o.likes > 0; }), rate = withL.length ? withL.reduce(function (a, o) { return a + (+o.likes / +o.views); }, 0) / withL.length * 100 : 0;
+  var all = 0, ot = 0; st.orders.forEach(function (o) { o.steps.forEach(function (s) { if (s.ok && s.at && o.note !== '新手引导导入') { all++; if (s.at <= s.d) ot++; } }); });
+  var cats = {}; D.forEach(function (o) { if (o.cat) cats[o.cat] = (cats[o.cat] || 0) + 1; });
+  var field = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; }).slice(0, 5);
+  var COL = [['#ffd166', '#3d2c00'], ['#ef8354', '#fff'], ['#f4a3c0', '#5a1530']];
+  var works = withV.slice().sort(function (a, b) { return +b.views - +a.views; }).slice(0, 3);
+  var brands = []; D.slice().reverse().forEach(function (o) { if (brands.indexOf(o.brand) < 0) brands.push(o.brand); });
+  var forms = {}; st.orders.forEach(function (o) { if (o.price > 0 && o.form) { var f = forms[o.form] || (forms[o.form] = { min: o.price, max: o.price, n: 0 }); f.min = Math.min(f.min, o.price); f.max = Math.max(f.max, o.price); f.n++; } });
+  var prices = Object.keys(forms).sort(function (a, b) { return forms[b].n - forms[a].n; }).slice(0, 3);
+  var busy = {}; st.orders.forEach(function (o) { o.steps.forEach(function (s) { if (!s.ok) busy[s.d] = 1; }); });
+  var days = '', free = 0; for (var i = 1; i <= 28; i++) { var d = store.addDays(store.today(), i), b = !!busy[d]; if (!b) free++; days += '<i class="' + (b ? 'busy' : '') + '"></i>'; }
+  var r = store.rankOf(D.length);
+  var h = '<div class="kit"><div class="sheet2"><div class="hero"><i class="stp s1"></i><i class="stp s2"></i><i class="stp s3"></i><div class="row rel"><span class="kicker">CREATOR PROFILE</span><svg viewBox="-44 -36 88 80" width="30"><rect x="-42" y="0" width="84" height="36" rx="14" fill="#b6f36a"/><g transform="rotate(-8 -40 0)"><rect x="-42" y="-16" width="84" height="16" rx="8" fill="#8fd14f"/><circle cx="-22" cy="-23" r="12" fill="#b6f36a"/><circle cx="22" cy="-23" r="12" fill="#b6f36a"/></g></svg></div>';
+  h += '<div class="flex rel" style="margin-top:20px"><div class="kav">' + esc((st.profile.nick || '我').slice(0, 1)) + '</div><div><div class="knm">' + esc(st.profile.nick) + '</div><div class="ksub">' + esc((st.profile.cats || []).slice(0, 2).join(' / ') || '抖音创作者') + ' · 抖音</div></div></div><div class="rel" style="margin-top:14px"><span class="kpill">' + r.name + '</span>' + (brands.length ? '<span class="kpill">已合作 ' + brands.length + ' 个品牌</span>' : '') + '</div></div>';
+  h += '<div class="kst">' + [[store.wan(st.profile.fans), '粉丝'], [avgV ? (Math.round(avgV * 10) / 10) + '<small>万</small>' : '—', '平均播放'], [rate ? (Math.round(rate * 10) / 10) + '%' : '—', '点赞率'], [all ? Math.round(ot / all * 100) + '%' : '—', '准时交付']].map(function (x) { return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span><i></i></div>'; }).join('') + '</div>';
+  if (sh.field && field.length) h += '<div class="ksec"><div class="klab">擅长领域</div>' + field.map(function (k) { return '<span class="kchip">' + esc(k) + ' · ' + cats[k] + '</span>'; }).join('') + '</div>';
+  if (sh.works && works.length) h += '<div class="ksec"><div class="klab">代表作品</div><div class="kworks">' + works.map(function (o, i) { return '<div style="background:' + COL[i][0] + ';color:' + COL[i][1] + '"><span>▶</span><div><b>' + esc(o.brand) + '</b><small>' + esc(o.form || o.cat) + ' · ' + esc(o.views) + '万播放</small></div></div>'; }).join('') + '</div></div>';
+  if (sh.brand && brands.length) h += '<div class="ksec"><div class="klab">合作品牌</div><div class="kbr">' + brands.slice(0, 6).map(function (b) { return '<div>' + esc(b) + '</div>'; }).join('') + '</div>' + (brands.length > 6 ? '<div class="ksm">及其他 ' + (brands.length - 6) + ' 个品牌</div>' : '') + '</div>';
+  if (sh.price && prices.length) h += '<div class="ksec"><div class="klab">合作报价</div>' + prices.map(function (k, i) { var f = forms[k]; return '<div class="kp' + (i ? '' : ' hot') + '"><span>' + esc(k) + (i ? '' : '<em>推荐</em>') + '</span><b>' + (f.min === f.max ? store.money(f.min) + ' 起' : store.money(f.min) + ' – ' + f.max.toLocaleString()) + '</b></div>'; }).join('') + '<div class="ksm">投流授权、加急、独家合作另议</div></div>';
+  if (sh.cal) h += '<div class="ksec"><div class="klab">近期档期</div><div class="kdays">' + days + '</div><div class="row ksm"><span>' + store.md(store.addDays(store.today(), 1)) + ' – ' + store.md(store.addDays(store.today(), 28)) + '</span><span>■ 可接 ' + free + ' 天 · 灰色已排满</span></div></div>';
+  h += '<div class="kfoot"><span>数据更新于 ' + store.today() + '</span><b>咔咔商单</b></div></div>';
+  h += '<button class="kbtn" onclick="dialog({title:\'怎么发给品牌？\',body:\'现在先截屏发给品牌方就行。下面的开关可以藏起不想给看的部分。\'})">怎么发给品牌？</button><div class="ktg">' + [['field', '擅长领域'], ['works', '代表作品'], ['brand', '合作品牌'], ['price', '报价'], ['cal', '档期']].map(function (t) { return '<div class="row"><span>显示' + t[1] + '</span><span class="sw' + (sh[t[0]] ? ' on' : '') + '" onclick="var s=store.get();s.cardShow.' + t[0] + '=!s.cardShow.' + t[0] + ';store.save();render()"><i></i></span></div>'; }).join('') + '</div><div class="ksm" style="padding:0 6px">开关只有你能看到。代表作品要在单子里补上播放数据才会出现。</div></div>';
+  return h;
+}
+
+/* ===== 交付前自查 ===== */
+var CK = { thinking: false, res: null };
+var CKCOL = { '卖点': 't-blue', '必须': 't-green', '禁止': 't-red', '格式': 't-purple', '要求': 't-yellow' };
+function ckHolder() { var o = V.p.id ? store.find(V.p.id) : null; if (o) return o; var st = store.get(); st.freeCheck = st.freeCheck || {}; return st.freeCheck; }
+function vCheck() {
+  var hd = ckHolder(), c = hd.check || { items: [], done: {}, brief: '' }, o = V.p.id ? store.find(V.p.id) : null;
+  var n = c.items.length, d = Object.keys(c.done).filter(function (k) { return c.done[k]; }).length, allOk = n > 0 && d === n;
+  var h = '<div class="wrap">' + (o ? '<div class="card who">正在自查：<b>' + esc(o.brand) + '</b></div>' : '');
+  if (!n) h += '<div class="card"><div class="h">把品牌发来的 brief 粘贴进来</div><textarea class="textarea" id="ckB" placeholder="卖点、必须做的、禁止的、格式要求……">' + esc(c.brief || '') + '</textarea><div class="err" id="ckE"></div><div class="flex"><button class="btn grow" onclick="$(\'ckB\').value=CK_SAMPLE">填入示例</button><button class="btn pri grow" style="margin-left:8px" onclick="ckRead()">' + (CK.thinking ? '咔咔读着呢…' : '咔咔读 brief') + '</button></div></div>';
+  else {
+    h += '<div class="card prof"><div style="width:84px" class="' + (allOk ? 'bob' : '') + '">' + crocSVG(store.get().skins.wear, allOk ? 'gentle' : 'snark', 84) + '</div><div class="grow"><b>' + (allOk ? '咔！全部过了，可以交了！' : '还差 ' + (n - d) + ' 项，别急着交') + '</b><div class="bar"><div class="' + (allOk ? 'gold' : '') + '" style="width:' + Math.round(d / n * 100) + '%"></div></div></div></div>';
+    h += '<div class="card"><div class="h">从 brief 里拆出 ' + n + ' 条，做完一条勾一条</div>' + c.items.map(function (it, i) { return '<div class="ck" onclick="ckTick(' + i + ')"><span class="box' + (c.done[i] ? ' on' : '') + '">' + (c.done[i] ? '✓' : '') + '</span><div class="grow' + (c.done[i] ? ' dim' : '') + '"><span class="tag ' + (CKCOL[it[0]] || 't-gray') + '">' + it[0] + '</span> ' + esc(it[1]) + '</div></div>'; }).join('') + '<button class="btn ghost full" onclick="ckReset()">换一份 brief</button></div>';
+  }
+  h += '<div class="card"><div class="h">把脚本贴进来，咔咔帮你查禁用词</div><textarea class="textarea" id="ckS" placeholder="口播稿、文案都可以">' + esc(CK.script || '') + '</textarea><div class="err" id="ckSE"></div><div class="flex"><button class="btn grow" onclick="$(\'ckS\').value=CK_SCRIPT">填入示例脚本</button><button class="btn pri grow" style="margin-left:8px" onclick="ckScript()">检查脚本</button></div>';
+  if (CK.res) { var r = CK.res; h += '<div class="res pop"><div class="lh">' + r.html + '</div><div class="' + (r.found.length ? 'bad' : 'good') + '">' + (r.found.length ? '⚠️ 发现 ' + r.found.length + ' 个可能违规的词：' + r.found.join('、') : '✓ 没发现常见禁用词') + '</div>' + (r.falsePos ? '<div class="warnt">“第一次”这种可能是误报，自己判断一下</div>' : '') + (o ? '<div class="' + (r.brandN >= 2 ? 'good' : 'bad') + '">' + (r.brandN >= 2 ? '✓' : '✗') + ' 品牌名「' + esc(o.brand) + '」出现 ' + r.brandN + ' 次</div>' : '') + r.tags.map(function (t) { return '<div class="' + (t.ok ? 'good' : 'bad') + '">' + (t.ok ? '✓' : '✗') + ' 话题 ' + esc(t.tg) + (t.ok ? '' : ' 还没加') + '</div>'; }).join('') + '<div class="muted" style="margin-top:6px">按《广告法》常见极限词检查，仅供参考，以品牌要求为准。</div></div>'; }
+  return h + '</div></div>';
+}
+var CK_SAMPLE = '【品牌 brief】\n核心卖点：1. 添加5%烟酰胺 2. 28天提亮肤色 3. 敏感肌可用\n必须：口播品牌名至少2次，产品特写不少于3秒，带话题#新品上市\n禁止：不得出现“最”“第一”“根治”“美白”等词，不得提及竞品\n视频时长60-90秒，发布挂星图组件';
+var CK_SCRIPT = '姐妹们！这是我用过最好用的精华，里面加了5%烟酰胺，用了28天脸真的亮了一个度。我第一次用就爱上了，敏感肌也完全没问题，冲！';
+async function ckRead() {
+  var t = $('ckB').value.trim(); if (!t) { $('ckE').textContent = '先把 brief 粘贴进来，或者点“填入示例”'; return; }
+  if (CK.thinking) return; CK.thinking = true; var hd = ckHolder(); hd.check = { items: [], done: {}, brief: t }; render();
+  var res = await ai.parseBrief(t); CK.thinking = false;
+  hd.check = { items: res.L, done: {}, brief: t }; store.save(); render(); toast((res.by === 'ai' ? 'AI ' : '') + '拆出 ' + res.L.length + ' 条，逐条打勾吧');
+}
+function ckTick(i) { var c = ckHolder().check; c.done[i] = !c.done[i]; store.save(); var n = c.items.length, d = Object.keys(c.done).filter(function (k) { return c.done[k]; }).length; render(); if (n && d === n) { vib(); sfx.pass(); toast('咔！全部过了，可以交了！'); } }
+function ckReset() { ckHolder().check = { items: [], done: {}, brief: '' }; store.save(); CK.res = null; render(); }
+function ckScript() {
+  var t = $('ckS').value.trim(); CK.script = t; if (!t) { $('ckSE').textContent = '先贴脚本，或者点“填入示例脚本”'; return; }
+  var o = V.p.id ? store.find(V.p.id) : null, r = store.checkScript(t, o ? o.brand : ''), html = esc(t);
+  r.found.forEach(function (w) { html = html.split(esc(w)).join('<mark>' + esc(w) + '</mark>'); });
+  var c = ckHolder().check || { items: [] }, tags = c.items.map(function (x) { return (x[1].match(/#[^\s，,]+/) || [''])[0]; }).filter(Boolean);
+  if (r.found.length) sfx.err(); else sfx.ding();
+  CK.res = { html: html, found: r.found, falsePos: r.falsePos, brandN: r.brandN, tags: tags.map(function (tg) { return { tg: tg, ok: t.indexOf(tg) >= 0 }; }) };
+  render();
+}
+
+/* ===== AI（用 Claude 内置能力，不需要 Key） ===== */
+var AIOK = false, sampleFn = null;
+async function askJSON(prompt) {
+  if (!sampleFn) throw new Error('NO_AI');
+  if (typeof sampleFn.json === 'function') return await sampleFn.json(prompt, { modelTier: 'quick' });
+  var r = await sampleFn(prompt, { modelTier: 'quick' });
+  var t = (r && r.text || '').replace(/^```(json)?|```$/g, '').trim();
+  return JSON.parse(t);
+}
+var ai = {
+  parseOrder: async function (text) {
+    var rule = store.parseText(text);
+    try {
+      var d = await askJSON('你是帮抖音博主整理商单的助手。从下面的提报单或聊天记录里提取合作信息。今天是 ' + store.today() + '。\n只输出一个 JSON 对象，字段：brand(品牌名)，cat(品类，必须是这些之一：' + store.CATS.join('、') + '；判断不了填空字符串)，form(形式，从 ' + store.FORMS.join('、') + ' 里选，没有就空)，ch(渠道：星图/水下/其他平台，没提就空)，price(报价，换算成元的数字，没有就 0)，reb(返点百分比整数，没有就 0)，pub(发布日期 YYYY-MM-DD，只有月日就按今天推算最近的未来日期，没有就空)，ex(竞品排他天数整数，没有就 0)，note(其他值得记的要求，30 字以内)。不要编造原文没有的信息。\n\n原文：\n' + text.slice(0, 4000));
+      var r = {
+        brand: typeof d.brand === 'string' && d.brand.trim() ? d.brand.trim() : rule.brand,
+        cat: store.CATS.indexOf(d.cat) >= 0 ? d.cat : rule.cat,
+        form: store.FORMS.indexOf(d.form) >= 0 ? d.form : rule.form,
+        ch: store.CHANNELS.indexOf(d.ch) >= 0 ? d.ch : rule.ch,
+        price: Math.max(0, Math.round(+d.price || 0)) || rule.price,
+        reb: Math.min(100, Math.max(0, Math.round(+d.reb || 0))) || rule.reb,
+        pub: /^\d{4}-\d{2}-\d{2}$/.test(d.pub || '') ? d.pub : rule.pub,
+        ex: Math.max(0, Math.round(+d.ex || 0)) || rule.ex,
+        note: typeof d.note === 'string' ? d.note.slice(0, 60) : ''
+      };
+      return { r: r, by: 'ai' };
+    } catch (e) { return { r: rule, by: 'rule' }; }
+  },
+  parseBrief: async function (text) {
+    try {
+      var d = await askJSON('你是帮抖音博主做交付前自查的助手。把下面的品牌 brief 拆成可以逐条打勾的检查项。只输出 JSON：{"items":[{"type":"卖点|必须|禁止|格式","text":"检查项，20 字以内，具体可执行"}]}。卖点=口播要提到的产品卖点；必须=必须做到的动作（口播次数、特写、话题、@账号等）；禁止=不能出现的词或行为；格式=时长、画幅、发布组件等。最多 15 条，不要编造原文没有的要求。\n\nbrief：\n' + text.slice(0, 6000));
+      var L = (d.items || []).filter(function (x) { return x && x.text; }).slice(0, 15).map(function (x) { return [['卖点', '必须', '禁止', '格式'].indexOf(x.type) >= 0 ? x.type : '要求', String(x.text).slice(0, 40)]; });
+      if (!L.length) throw new Error('EMPTY');
+      return { L: L, by: 'ai' };
+    } catch (e) { return { L: store.parseBrief(text), by: 'rule' }; }
+  }
+};
+
+/* 咔咔商单 · 接单广场融合模块 (本地可操作演示；不连接服务器) */
+var MK_KEY = 'kaka_market_demo_v2';
+var MK = { cat: '全部', query: '', section: 'jobs', tool: { cost: '800', hours: '4', hourly: '100', fee: '15', rights: '0', excl: '0' } };
+function mkSeeds() {
+  return [
+    { id: 'demo-game', title: '游戏新品创意视频招募', cat: '游戏', brand: '品牌未公开（演示）', budget: '¥2,000–6,000', minFans: '5万+', platform: '抖音', deliver: '真人出镜或创意特效短视频1条；内容由品牌审核。', rights: '授权期限、排他范围需要另行确认', deadline: '演示项目 · 无截止时间', channel: '星图（演示标签）', status:'招募中', demo: true, created: 1 },
+    { id: 'demo-tech', title: '手机数码新品体验合作', cat: '数码', brand: '品牌未公开（演示）', budget: '预算面议', minFans: '10万+', platform: '抖音 / 小红书', deliver: '产品体验视频1条，需体现核心卖点。', rights: '投放授权按合作条款另议', deadline:'演示项目 · 无截止时间', channel:'待确认', status:'招募中', demo:true, created:2 },
+    { id: 'demo-food', title: '连锁餐饮探店内容招募', cat: '美食', brand: '品牌未公开（演示）', budget:'¥500–2,000', minFans:'1万+', platform:'抖音 / 小红书', deliver:'线下体验、原创图文或视频，具体到店地区待定。',rights:'差旅、门店信息、素材授权均待确认',deadline:'演示项目 · 无截止时间',channel:'其他平台（演示标签）',status:'招募中', demo:true,created:3 }
+  ];
+}
+var market = (function () {
+  var m;
+  try { m = JSON.parse(localStorage.getItem(MK_KEY)||'null'); } catch(e){}
+  if (!m || !Array.isArray(m.jobs) || !Array.isArray(m.applications)) m = { jobs: mkSeeds(), applications: [], seq:0 };
+  function save() { try { localStorage.setItem(MK_KEY, JSON.stringify(m)); } catch(e) { toast('浏览器存储不足，演示数据可能丢失'); } }
+  function all() { return m.jobs.slice().sort(function(a,b){return (b.created||0)-(a.created||0);}); }
+  function job(id) { return m.jobs.find(function(j){return j.id===id;}); }
+  function applications() { return m.applications.slice().sort(function(a,b){return b.created-a.created;}); }
+  function apply(o) { o.id='a'+Date.now()+'-'+(++m.seq); o.created=Date.now();o.status='待审核';m.applications.unshift(o);save();return o; }
+  function create(o) { o.id='j'+Date.now()+'-'+(++m.seq);o.created=Date.now();o.demo=true;m.jobs.unshift(o);save();return o; }
+  function update(id,status) {var a=m.applications.find(function(x){return x.id===id;});if(a){a.status=status;save();} }
+  function updateJob(id,status) {var j=job(id);if(j){j.status=status;save();} }
+  function remove(id){var n=m.jobs.findIndex(function(j){return j.id===id;});if(n>=0){m.jobs.splice(n,1);m.applications=m.applications.filter(function(a){return a.jobId!==id});save();}}
+  function clear(){m={jobs:mkSeeds(),applications:[],seq:0};save();}
+  return {all:all,job:job,applications:applications,apply:apply,create:create,update:update,updateJob:updateJob,remove:remove,clear:clear};
+})();
+function mkFmtMoney(n) { return '¥'+Math.round(n).toLocaleString('zh-CN'); }
+function mkNav(section) { MK.section=section; render(); }
+function mkEsc(s) { return esc(s); }
+function mkBadge(text,cls){return '<span class="mk-tag '+(cls||'')+'">'+mkEsc(text)+'</span>';}
+function mkTop() {return '<div class="mk-hero"><div class="mk-eyebrow">KAKA · CREATOR MARKET</div><h2>咔咔接单广场 <span>✦</span></h2><p>发现商单 · 自主报价 · 透明跟进</p><div class="mk-hero-foot"><span>永久免费浏览</span><span>不强制入驻MCN</span><span>商单均为演示</span></div></div>';}
+function vMarket(){
+  var apps=market.applications();
+  var h='<div class="mk-page">'+mkTop()+'<div class="mk-tabs">';
+  [['jobs','找商单'],['apps','我的报名'],['calc','报价工具']].forEach(function(x){h+='<button class="mk-tab '+(MK.section===x[0]?'active':'')+'" onclick="mkNav(\''+x[0]+'\')">'+x[1]+'</button>';});h+='</div>';
+  if(MK.section==='jobs') {
+    h+='<div class="mk-note"><b>体验模式</b> 下面全部是虚构示例商单，不代表真实品牌招募。上线后才会接入经授权发布的合作需求。</div>';
+    h+='<div class="mk-searchrow"><input class="input" id="mkSearch" placeholder="搜索领域、合作类型…" value="'+mkEsc(MK.query)+'" oninput="MK.query=this.value;mkFilterList()"></div>';
+    h+='<div class="mk-filter">'+['全部','游戏','数码','美食','生活','其他'].map(function(c){return '<button class="mk-chip '+(MK.cat===c?'on':'')+'" onclick="MK.cat=\''+c+'\';render()">'+c+'</button>';}).join('')+'</div><div id="mkList">'+mkJobList()+'</div>';
+    h+='<div class="mk-soft"><div class="mk-mini-title">💡 怎么挑选合适的商单？</div><p>先看账号领域与交付要求，再考虑制作成本、授权范围和实际到手金额。报名不代表一定中选。</p></div>';
+  } else if (MK.section==='apps') {
+    h+='<div class="mk-sectionhead"><b>我的报名</b><span>'+apps.length+' 条记录</span></div>';
+    h+=apps.length?apps.map(function(a){var j=market.job(a.jobId);return '<div class="mk-job"><div class="mk-row"><b>'+mkEsc(j?j.title:a.jobTitle)+'</b>'+mkBadge(a.status,a.status==='待审核'?'warm':'')+'</div><div class="mk-sub">'+mkEsc(a.platform)+' · '+mkEsc(a.account)+'</div><div class="mk-row"><strong>'+mkFmtMoney(a.quote)+'</strong><span class="mk-muted">'+new Date(a.created).toLocaleDateString('zh-CN')+'</span></div><button class="mk-link" onclick="go(\'listing\',{id:\''+a.jobId+'\'},true)">查看商单详情 →</button></div>';}).join(''):'<div class="mk-empty">还没有提交过商单报价。<br>去商单大厅挑一个体验吧！<button class="btn pri" onclick="mkNav(\'jobs\')">去找商单</button></div>';
+  } else if (MK.section==='calc') h+=mkCalculator();
+  h+='<div class="mk-footnav"><button class="mk-text-btn" onclick="go(\'marketAdmin\',{},true)">⚙ 体验MCN商务后台</button><span>仅本机演示 · 无线上服务</span></div></div>';
+  return h;
+}
+function mkJobList(){
+  var jobs=market.all().filter(function(j){var q=MK.query.toLowerCase().trim();return (MK.cat==='全部'||j.cat===MK.cat)&&(j.title+j.cat+j.brand+j.deliver).toLowerCase().includes(q);});
+  if(!jobs.length)return '<div class="mk-empty">没有找到符合条件的演示商单<br>试试其他分类</div>';
+  return jobs.map(function(j){return '<div class="mk-job"><div class="mk-row">'+mkBadge(j.cat)+'<span class="mk-muted">演示商单 · '+mkEsc(j.status)+'</span></div><h3>'+mkEsc(j.title)+'</h3><div class="mk-sub">'+mkEsc(j.platform)+'　·　'+mkEsc(j.minFans)+'粉丝　·　'+mkEsc(j.channel)+'</div><div class="mk-row mk-job-bottom"><div><small>参考预算</small><strong>'+mkEsc(j.budget)+'</strong></div><button class="btn pri sm" onclick="go(\'listing\',{id:\''+j.id+'\'},true)">查看详情</button></div></div>';}).join('');
+}
+function mkFilterList(){var el=$('mkList');if(el)el.innerHTML=mkJobList();}
+function vListing(){var j=market.job(V.p.id);if(!j)return '<div class="wrap"><div class="card">商单不存在或已删除。<button class="btn pri" onclick="go(\'market\')">返回商单大厅</button></div></div>';
+  return '<div class="mk-page"><div class="mk-detail-head"><span>DEMO · 商单详情</span><h2>'+mkEsc(j.title)+'</h2>'+mkBadge(j.cat)+' '+mkBadge(j.status,j.status==='招募中'?'':'warm')+'</div><div class="mk-note"><b>此为演示项目，不是真实商单。</b> 请勿提交真实微信号码、真实客户资料。</div>'+mkDetailLine('品牌',j.brand)+mkDetailLine('预算',j.budget)+mkDetailLine('平台',j.platform)+mkDetailLine('粉丝门槛',j.minFans)+mkDetailLine('合作渠道',j.channel)+mkDetailLine('截止时间',j.deadline)+'<div class="mk-box"><h4>创作与交付要求</h4><p>'+mkEsc(j.deliver)+'</p></div><div class="mk-box"><h4>授权及排他事项</h4><p>'+mkEsc(j.rights)+'</p></div><div class="mk-box"><h4>报价说明</h4><p>请按照自身制作成本、历史报价及商单授权范围自主报价，最终以双方书面确认结果为准。</p></div>'+(j.status==='招募中'?'<button class="btn pri full mk-cta" onclick="go(\'apply\',{id:\''+j.id+'\'},true)">立即自主报价 →</button>':'<div class="mk-note">该项目当前不接受新报价</div>')+'<button class="btn ghost full" onclick="go(\'market\')">返回商单大厅</button></div>';
+}
+function mkDetailLine(a,b){return '<div class="mk-line"><span>'+mkEsc(a)+'</span><b>'+mkEsc(b)+'</b></div>';}
+function vApply(){var j=market.job(V.p.id);if(!j)return '<div class="wrap">商单不存在</div>';
+ var p=store.get().profile||{};
+ return '<div class="mk-page"><div class="mk-form-head"><span>商单报价申请</span><h2>'+mkEsc(j.title)+'</h2><p>先报价，之后由商务筛选。添加企业微信不是提交报价的前置条件。</p></div><div class="mk-note">演示环境，建议用虚构昵称和示例资料体验。</div><form id="mkForm" onsubmit="mkSubmit(event)"><label class="label">创作者昵称 *</label><input class="input" name="account" maxlength="60" required value="'+mkEsc(p.nick||'')+'" placeholder="填写创作者昵称"><label class="label">创作者账号主页 *</label><input class="input" name="link" maxlength="300" required placeholder="填入演示链接，例如 https://example.com/user"><label class="label">主要平台 *</label><select class="input" name="platform"><option>抖音</option><option>小红书</option><option>B站</option><option>其他</option></select><label class="label">报价金额（元）*</label><input class="input" name="quote" type="number" min="1" max="100000000" required placeholder="自主填写，不是固定价格"><label class="label">微信联系方式（选填）</label><input class="input" name="wechat" maxlength="60" placeholder="演示请勿填真实微信号"><label class="label">备注（选填）</label><textarea class="textarea" name="note" maxlength="400" placeholder="说明制作方案、档期、报价所含授权范围"></textarea><label class="mk-check"><input type="checkbox" name="jobConsent" required><span>我已了解并同意：本次提交的报价和联系信息仅用于本条商单的演示沟通。正式上线前需提供完整运营者及隐私政策信息。*</span></label><label class="mk-check"><input type="checkbox" name="longConsent"><span>我愿意额外接收后续匹配商单及MCN商务合作邀请（可选，不影响本次报名）。</span></label><button class="btn pri full mk-cta" type="submit">提交模拟报价</button></form></div>';
+}
+function mkSubmit(e){e.preventDefault();var f=new FormData(e.target),jobId=V.p.id,j=market.job(jobId),quote=Number(f.get('quote'));
+ if(!j||j.status!=='招募中')return toast('演示商单已关闭');
+ if(!f.get('jobConsent')||!Number.isFinite(quote)||quote<=0)return toast('请填写有效报价并确认告知');
+ var link=String(f.get('link')||'').trim(); if(!/^https?:\/\//i.test(link))return toast('账号主页请填写完整的 http(s) 链接');
+ var o={jobId:jobId,jobTitle:j.title,account:String(f.get('account')||'').trim().slice(0,60),link:link.slice(0,300),platform:String(f.get('platform')||'抖音'),quote:quote,wechat:String(f.get('wechat')||'').trim().slice(0,60),note:String(f.get('note')||'').trim().slice(0,400),jobConsent:true,longConsent:!!f.get('longConsent')};
+ if(!o.account)return toast('请填写昵称'); market.apply(o); MK.section='apps'; go('market');toast('模拟报价已保存到本机');
+}
+function mkCalculator(){
+ return '<div class="mk-box mk-calc"><h3>💰 商单报价核算器</h3><p>按实际成本和期望利润测算，不会将粉丝量推算成所谓官方报价。</p><div class="mk-grid">'+[
+ ['cost','制作直接成本（元）'],['hours','预计工时（小时）'],['hourly','工时单价（元）'],['fee','平台或媒介费用率（%）'],['rights','额外授权成本（元）'],['excl','排他机会成本（元）']
+ ].map(function(x){return '<label>'+x[1]+'<input class="input" type="number" min="0" max="10000000" value="'+mkEsc(MK.tool[x[0]])+'" oninput="MK.tool.'+x[0]+'=this.value;mkCalcRefresh()"></label>';}).join('')+'</div><div id="mkCalcOut">'+mkCalcResult()+'</div><small>报价仅供个人成本规划参考，最终以双方协商为准。</small><button class="btn full" style="margin-top:14px" onclick="go(\'card\',{},true)">📇 制作/查看博主商务名片</button></div>';
+}
+function mkCalcResult(){var t=MK.tool,n=function(k){return Math.max(0,Number(t[k])||0)},base=n('cost')+n('hours')*n('hourly')+n('rights')+n('excl'),fee=Math.min(95,n('fee'))/100,minimum=Math.ceil(base/(1-fee)),suggest=Math.ceil(minimum*1.3/50)*50,net=Math.round(suggest*(1-fee)-base);
+ return '<div class="mk-result"><div><span>保本报价</span><strong>'+mkFmtMoney(minimum)+'</strong></div><div><span>加30%参考空间</span><strong>'+mkFmtMoney(suggest)+'</strong></div><div><span>按参考价预估可留利润</span><strong>'+mkFmtMoney(net)+'</strong></div></div>';}
+function mkCalcRefresh(){var e=$('mkCalcOut');if(e)e.innerHTML=mkCalcResult();}
+function vMarketAdmin(){var jobs=market.all(),apps=market.applications();var h='<div class="mk-page"><div class="mk-detail-head"><span>DEMO · OPERATION PANEL</span><h2>MCN 商务后台</h2><p>仅用于演示。无账号鉴权，不能在正式运营中使用。</p></div><div class="mk-note"><b>特别说明：</b> 这里的发布和跟进数据只在当前浏览器生效，不会同步给其他用户。上线必须使用独立后台、权限鉴权与云数据库。</div><div class="mk-stats"><div><b>'+jobs.length+'</b><small>演示商单</small></div><div><b>'+apps.length+'</b><small>报价记录</small></div><div><b>'+apps.filter(function(a){return a.longConsent;}).length+'</b><small>长期合作意向</small></div></div><div class="mk-box"><h3>新增演示商单</h3><form id="mkAdminForm" onsubmit="mkAddJob(event)"><label class="label">招募标题 *</label><input class="input" name="title" required maxlength="80" placeholder="例如：游戏创意视频招募"><label class="label">品类 *</label><select class="input" name="cat"><option>游戏</option><option>数码</option><option>美食</option><option>生活</option><option>其他</option></select><div class="mk-grid"><label>预算说明 *<input class="input" name="budget" required maxlength="50" placeholder="预算面议"></label><label>粉丝要求<input class="input" name="minFans" maxlength="50" placeholder="例如 5万+"></label></div><label class="label">交付要求 *</label><textarea class="textarea" name="deliver" required maxlength="500" placeholder="拍摄内容、数量、档期"></textarea><label class="label">授权与排他说明</label><input class="input" name="rights" maxlength="250" placeholder="授权范围、竞品排他等"><button class="btn pri full" type="submit">在本机新增演示商单</button></form></div><div class="mk-sectionhead"><b>报价跟进</b><button class="mk-text-btn" onclick="mkExport()">导出CSV</button></div>';
+ h+=apps.length?apps.map(function(a){var j=market.job(a.jobId);return '<div class="mk-job"><div class="mk-row"><b>'+mkEsc(a.account)+'</b>'+mkBadge(a.status)+'</div><div class="mk-sub">'+mkEsc(j?j.title:a.jobTitle)+' · '+mkEsc(a.platform)+'</div><div class="mk-row"><strong>'+mkFmtMoney(a.quote)+'</strong><span class="mk-muted">'+(a.longConsent?'愿意了解长期商务合作':'仅本次项目联系')+'</span></div><div class="mk-sub">商务微信：'+mkEsc(a.wechat||'未提供')+'</div><div class="mk-statusbtn">'+['待审核','已联系','推荐品牌','未入选','已合作'].map(function(x){return '<button class="mk-chip '+(a.status===x?'on':'')+'" onclick="mkStatus(\''+a.id+'\',\''+x+'\')">'+x+'</button>';}).join('')+'</div></div>';}).join(''):'<div class="mk-empty">暂无报价记录，先去商单大厅模拟提交。</div>';
+ h+='<div class="mk-sectionhead"><b>已发布演示商单</b></div>'+jobs.map(function(j){return '<div class="mk-job"><div class="mk-row"><b>'+mkEsc(j.title)+'</b>'+mkBadge(j.status)+'</div><div class="mk-row"><span class="mk-muted">'+mkEsc(j.budget)+'</span><div><button class="mk-text-btn" onclick="mkToggleJob(\''+j.id+'\')">'+(j.status==='招募中'?'关闭招募':'恢复招募')+'</button> <button class="mk-text-btn danger" onclick="mkRemoveJob(\''+j.id+'\')">移除</button></div></div></div>';}).join('')+'<button class="btn full" onclick="mkReset()">重置全部商单演示数据</button></div>';
+ return h;
+}
+function mkAddJob(e){e.preventDefault();var f=new FormData(e.target);var title=String(f.get('title')||'').trim(),deliver=String(f.get('deliver')||'').trim(),budget=String(f.get('budget')||'').trim();if(!title||!deliver||!budget)return toast('请填写标题、预算和交付要求'); market.create({title:title.slice(0,80),cat:String(f.get('cat')),brand:'待填（演示）',budget:budget.slice(0,50),minFans:String(f.get('minFans')||'不限').slice(0,50),platform:'抖音 / 小红书',deliver:deliver.slice(0,500),rights:String(f.get('rights')||'授权另议').slice(0,250),deadline:'由商务确认（演示）',channel:'待确认',status:'招募中'});render();toast('已在本机发布演示商单');}
+function mkStatus(id,status){market.update(id,status);render();toast('跟进状态已更新');}
+function mkToggleJob(id){var j=market.job(id);if(j){market.updateJob(id,j.status==='招募中'?'已结束':'招募中');render();}}
+function mkRemoveJob(id){dialog({title:'移除演示商单？',body:'该商单的模拟报名记录也会清空，仅影响当前浏览器。',buttons:[{text:'取消'},{text:'移除',cls:'red',fn:function(){market.remove(id);render();}}]});}
+function mkReset(){dialog({title:'重置演示数据？',body:'新增商单和全部报价记录都会清空，只影响当前浏览器。',buttons:[{text:'取消'},{text:'重置',cls:'red',fn:function(){market.clear();render();}}]});}
+function mkExport(){var rows=[['商单','昵称','平台','报价','微信','联系同意','长期合作意向','状态','时间']];market.applications().forEach(function(a){rows.push([a.jobTitle,a.account,a.platform,a.quote,a.wechat,a.jobConsent?'是':'否',a.longConsent?'是':'否',a.status,new Date(a.created).toISOString()]);});var csv='\ufeff'+rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\r\n');try{var blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),el=document.createElement('a');el.href=url;el.download='咔咔商单-演示报名.csv';el.click();setTimeout(function(){URL.revokeObjectURL(url);},1000);toast('已导出模拟报价记录');}catch(e){toast('当前浏览器不支持导出');}}
+
+/* ===== 启动 ===== */
+function within(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r(null); }, ms); })]); }
+async function boot() {
+  $('main').innerHTML = '<div class="center" style="padding-top:120px"><div class="bob" style="width:150px;margin:0 auto">' + crocSVG('default', 'gentle', 150) + '</div><div class="muted">咔咔在找你的数据…</div></div>';
+  var has = typeof window.claude !== 'undefined' && window.claude && typeof window.claude.use === 'function';
+  if (has) {
+    try {
+      var db = await within(claude.use('db'), 10000), user = await within(claude.use('user'), 10000);
+      var id = user ? await within(user.id(), 8000) : null;
+      if (db && id) {
+        dbRef = db.doc('data/users/' + id + '/kaka');
+        var snap = await within(dbRef.get(), 10000);
+        if (snap && snap.exists) { var dd = snap.data(); if (dd && dd.state && dd.state.v) memState = JSON.parse(JSON.stringify(dd.state)); }
+      }
+    } catch (e) { dbRef = null; }
+    try { sampleFn = await within(claude.use('sample'), 10000); AIOK = !!sampleFn; } catch (e) { AIOK = false; }
+  }
+  if (!memState) { try { var ls = localStorage.getItem(STATE_KEY); if (ls) memState = JSON.parse(ls); } catch (e) {} }
+  store.load();
+  if (!memState || !memState.v) { memState = store.get(); }
+  render();
+  setSync(dbRef ? '已同步' : '');
+}
+window.addEventListener('load', boot);
+
+
+</script></body></html>
